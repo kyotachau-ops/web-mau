@@ -1,108 +1,90 @@
-(function(){
-"use strict";
-const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const vnd=n=>Math.round(n).toLocaleString("vi-VN")+"đ";
-// Đĩa tạ: mỗi màu một mệnh giá, làm tròn đến 100.000đ
-const DIA=[[5e6,"#d1232f",96,16,"5 triệu"],[2e6,"#1450b8",86,14,"2 triệu"],[1e6,"#ffffff",72,12,"1 triệu"],[5e5,"#1c8a4e",56,11,"500.000đ"],[1e5,"#14222e",36,8,"100.000đ"]];
-function don(tien,lab,gon){
-  let con=Math.round(tien/1e5)*1e5||1e5,x=34,s="";const cao=gon?DIA.find(d=>con>=d[0])[2]+6:100;
-  DIA.forEach(([v,mau,h,w])=>{while(con>=v){s+=`<rect x="${x}" y="${50-h/2}" width="${w}" height="${h}" rx="3" fill="${mau}" stroke="#14222e" stroke-width="1.5"/>`;x+=w+2;con-=v}});
-  return `<svg viewBox="0 ${50-cao/2} 260 ${cao}" role="img" aria-label="${esc(lab)}"><rect x="0" y="46" width="30" height="8" fill="#748089"/><rect x="26" y="38" width="7" height="24" rx="2" fill="#4b5b67"/><rect x="33" y="44" width="212" height="12" rx="3" fill="#a9b4ba"/>${s}</svg>`;
-}
-$("#bar-a").innerHTML=don(3e7,"Đòn tạ nặng: gần 30 triệu đồng");
-$("#bar-b").innerHTML=don(3.2e5,"Đòn tạ nhẹ: 320.000 đồng");
-$("#legend").innerHTML=DIA.map(d=>`<span><i style="background:${d[1]}"></i>${d[4]}</span>`).join("");
-
-const QUAN=["Quận 1","Quận 2","Quận 3","Quận 4","Quận 5","Quận 6","Quận 7","Quận 8","Quận 9","Quận 10","Quận 11","Quận 12","Bình Chánh","Bình Tân","Bình Thạnh","Gò Vấp","Nhà Bè","Phú Nhuận","Tân Bình","Tân Phú","Thủ Đức"];
-const dem={};GYMS.forEach(g=>g.cn.forEach(c=>dem[c[2]]=(dem[c[2]]||0)+1));
-$("#kv").innerHTML='<option value="">Cả thành phố</option>'+QUAN.filter(q=>dem[q]).map(q=>`<option value="${q}">${q} (${dem[q]} chỗ)</option>`).join("");
-
-const st={kv:"",n:3,gio:"",xep:"truoc",nu:false,chon:[],mo:new Set()};
-const p0=new URLSearchParams(location.hash.slice(1));
-if(QUAN.includes(p0.get("kv")))st.kv=p0.get("kv");
-if(["1","3","6","12"].includes(p0.get("n")))st.n=+p0.get("n");
-$("#kv").value=st.kv;document.querySelector(`[name=n][value="${st.n}"]`).checked=true;
-
-function chiNhanh(g){return g.cn.filter(c=>(!st.kv||c[2]===st.kv)&&(!st.nu||(c[5]&&c[5].w))&&(!st.gio||(c[3]!==undefined&&(c[4]===24&&c[3]===0||(+st.gio>=c[3]&&+st.gio<c[4])))))}
-// Trả từng tháng, và gói trả gộp rẻ nhất đủ n tháng
-function tinh(g,cn,n){
-  if(!g.plans.length)return null;
-  const rieng=cn.map(c=>c[5]&&c[5].p1||0), mot=g.plans.find(p=>p.m===1), giaMot=Math.min(...rieng.map(r=>r||mot.p)), khac=rieng.some(r=>(r||mot.p)!==giaMot);
-  const thangTra=Math.max(n,g.camket||0);
-  const le={truoc:giaMot,tong:giaMot*thangTra,khac};
-  let goi=null;
-  g.plans.filter(p=>p.m>1).forEach(p=>{const k=Math.ceil(n/p.m),t=k*p.p;if(!goi||t<goi.tong||(t===goi.tong&&p.p<goi.truoc))goi={truoc:p.p,tong:t,m:p.m,k,n:p.n}});
-  if(goi&&(goi.tong>le.tong||(goi.tong===le.tong&&goi.k*goi.m<=n)))goi=null;
-  return {le,goi};
-}
-const gioChu=c=>c[3]===undefined?"giờ mở chưa ghi":c[3]===0&&c[4]===24?"mở 24/24":`${h(c[3])} đến ${h(c[4])}`;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const vnd=n=>Math.round(n).toLocaleString("vi-VN")+"đ",thuong=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const em=matchMedia("(prefers-reduced-motion:reduce)");
+const IC={dau:'<path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>',xe:'<circle cx="5.500" cy="16.500" r="3"/><circle cx="18.500" cy="16.500" r="3"/><path d="M8.500 16.500h5l2.500-6h-6l-3 3M16 10.500L14.500 7H12M16 10.500l2.500 6"/>',thu:'<path d="M4 8h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 8v2M14 13v1M14 17v1"/>',co:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',biet:'<path d="M12 4l9 16H3zM12 10v4.500M12 17.300v.1"/>',hop:'<circle cx="12" cy="8" r="3.500"/><path d="M5 20c.5-4 3.300-6 7-6s6.500 2 7 6"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const QUAN=["Quận 1","Quận 2","Quận 3","Quận 4","Quận 5","Quận 6","Quận 7","Quận 8","Quận 9","Quận 10","Quận 11","Quận 12","Bình Chánh","Bình Tân","Bình Thạnh","Gò Vấp","Nhà Bè","Phú Nhuận","Tân Bình","Tân Phú","Thủ Đức"].filter(q=>GYMS.some(g=>g.cn.some(c=>c[2]===q)));
+const st={kv:"",khuya:false,nu:false,i:0,goi:0,ds:[],ghim:null};
 const h=x=>{const g=Math.floor(x),p=Math.round((x-g)*60);return g+"h"+(p?String(p).padStart(2,"0"):"")};
-const map=c=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c[1]+", "+c[2]+", TP.HCM");
+const gio=c=>c[3]===undefined?"Giờ mở chưa ghi":c[3]===0&&c[4]===24?"Mở 24/24":`${h(c[3])} đến ${h(c[4])}`;
+const cnCua=g=>g.cn.filter(c=>(!st.kv||c[2]===st.kv)&&(!st.nu||c[5]?.w)&&(!st.khuya||(c[3]===0&&c[4]===24)));
+function goiCua(g){if(!g.plans.length)return[];const cn=cnCua(g),ds=g.plans.map(p=>({ten:g.id==="cf"?"8 buổi":p.m+" tháng",p:p.m===1?Math.min(...cn.map(c=>c[5]?.p1||p.p)):p.p,m:p.m,n:p.n}));
+  if(g.camket)ds.push({ten:"Cả hợp đồng",p:ds[0].p*g.camket,m:g.camket});return ds}
+const mot=g=>goiCua(g)[0]?.p??null;
+function luuY(g){const cn=cnCua(g),a=[];if(g.cong)a.push(`Chưa gồm ${g.cong}.`);if(g.khoang)a.push(g.khoang);if(g.camket)a.push(`Trả từng tháng nhưng phải ký hợp đồng ${g.camket} tháng.`);if(g.plans.length&&new Set(cn.map(c=>c[5]?.p1||g.plans[0].p)).size>1)a.push("Giá gói 1 tháng tùy chi nhánh. Đây là mức thấp nhất, xem từng chỗ ở mục Ở đâu.");return a}
 
-function chiTiet(g,cn){
-  return `<div class="ct" id="ct-${g.id}" ${st.mo.has(g.id)?"":"hidden"}>
-  <div><h4>Biết trước khi đến</h4><ul>${g.biet.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>
-  <div><h4>Có gì</h4><ul>${g.co.map(b=>`<li>${esc(b)}</li>`).join("")}<li>Gửi xe: ${esc(g.xe||"trang không ghi, nhớ hỏi")}</li><li>Thử trước: ${esc(g.thu||"trang không ghi, nhớ hỏi")}</li></ul></div>
-  <div><h4>Hợp với</h4><p>${esc(g.hop)}.</p><h4 style="margin-top:14px">Không hợp với</h4><p>${esc(g.khonghop)}.</p></div>
-  <div><h4>${st.kv?esc(st.kv)+": ":""}${cn.length} địa chỉ</h4><ul class="dc">${cn.map(c=>`<li><a href="${map(c)}" target="_blank" rel="noopener">${esc(c[1])}</a>, ${st.kv?"":esc(c[2])+", "}${gioChu(c)}${c[5]&&c[5].p1?`, 1 tháng ${vnd(c[5].p1)}`:""}${c[5]&&c[5].w?", có khu nữ":""}${c[5]&&c[5].n?`, <b>${esc(c[5].n)}</b>`:""}</li>`).join("")}</ul></div>
-  <div style="grid-column:1/-1">Nguồn: <a href="${g.web}" target="_blank" rel="noopener">trang giá của ${esc(g.ten)}</a>${g.chinhsach?`, <a href="${g.chinhsach}" target="_blank" rel="noopener">chính sách hoàn phí</a>`:""}${g.tin?`, <a href="${g.tin}" target="_blank" rel="noopener">tin Tuổi Trẻ</a>`:""}. Tra ngày ${NGAY_TRA}.</div></div>`;
-}
-const noiO=cn=>{const q=[...new Set(cn.map(c=>c[2]))];return cn.length===1?`${cn[0][1]}, ${cn[0][2]}`:st.kv?`${cn.length} chỗ ở ${st.kv}: ${cn.slice(0,3).map(c=>c[1].split(",")[0]).join("; ")}${cn.length>3?"…":""}`:`${cn.length} chỗ: ${q.slice(0,4).join(", ")}${q.length>4?` và ${q.length-4} quận khác`:""}`};
-const nut=(g,ss)=>`<div class="nut">${ss?`<button type="button" class="b2" data-chon="${g.id}" aria-pressed="${st.chon.includes(g.id)}">${st.chon.includes(g.id)?"Đã chọn":"Chọn để so"}</button>`:""}<button type="button" class="b2" data-mo="${g.id}" aria-expanded="${st.mo.has(g.id)}" aria-controls="ct-${g.id}">${st.mo.has(g.id)?"Thu gọn":"Đi lần đầu cần biết gì"}</button><button type="button" class="b2" data-bao="${esc(g.ten)}">Báo giá tôi đang trả</button></div>`;
+let san=null;
+async function moSan(){try{const M=await import("./ta.js");await Promise.race([document.fonts.load("700 80px BC","5 TRIỆU"),new Promise(r=>setTimeout(r,2500))]);san=M.taoSan($("#c"),$("#san"))}catch(e){console.warn("Không mở được 3D",e);$("#c").hidden=true;san=phang()}}
+// Máy không mở được 3D thì vẽ phẳng
+function phang(){const DIA=[[5e6,"#d3202d",96,16],[2e6,"#1b5fd6",86,14],[1e6,"#f4f4ef",72,12],[5e5,"#179a55",56,11],[1e5,"#0c1216",38,8]],o=document.createElement("div");o.style.cssText="position:absolute;inset:0 56px";$("#san").prepend(o);const ve=t=>{let c=Math.round(t/1e5)*1e5,x=60,s="";DIA.forEach(([v,m,h,w])=>{while(c>=v){s+=`<rect x="${x}" y="${50-h/2}" width="${w}" height="${h}" rx="3" fill="${m}"/>`;x+=w+2;c-=v}});o.innerHTML=`<svg class="phang" viewBox="0 0 300 100"><rect y="46" width="300" height="8" rx="3" fill="#97a4ab"/><rect x="50" y="38" width="8" height="24" rx="2" fill="#6c7a82"/>${s}</svg>`};return{don:{dat:ve},so(){},nghi(){},ban:()=>0}}
 
+let soCu=0,raf=0;
+function demTien(den){cancelAnimationFrame(raf);const o=$("#tien"),tu=soCu,t0=performance.now();soCu=den;if(em.matches){o.textContent=vnd(den);return}
+  const f=t=>{const u=Math.min(1,(t-t0)/900),e=1-Math.pow(1-u,4);o.textContent=vnd(u===1?den:Math.round((tu+(den-tu)*e)/1000)*1000);if(u<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const nen=t=>document.body.dataset.nen=t>=5e6?"nang":t>=9e5?"vua":"nhe";
+
+function loc(giu){const id=giu&&st.ds[st.i]?.id;const co=GYMS.filter(g=>cnCua(g).length);co.sort((a,b)=>(mot(a)??1e12)-(mot(b)??1e12));st.ds=co;st.i=Math.max(0,co.findIndex(g=>g.id===id));st.goi=0;
+  if(st.ghim&&!co.some(g=>g.id===st.ghim))boGhim();
+  $("#t-kv").textContent=(st.kv||"Cả thành phố")+(st.khuya?", 24/24":"")+(st.nu?", khu nữ":"")}
 function ve(){
-  const n=st.n, co=[], chua=[];
-  GYMS.forEach(g=>{const cn=chiNhanh(g);if(!cn.length)return;const t=tinh(g,cn,n);(t?co:chua).push({g,cn,t})});
-  const tongRe=x=>Math.min(x.t.le.tong,x.t.goi?x.t.goi.tong:Infinity);
-  co.sort((a,b)=>st.xep==="tong"?tongRe(a)-tongRe(b):a.t.le.truoc-b.t.le.truoc||tongRe(a)-tongRe(b));
-  const nhe=co[0];
-  $("#dem").innerHTML=co.length?`${st.kv||"Cả thành phố"} có <b>${co.length} thương hiệu</b> công khai giá${st.gio||st.nu?" hợp điều kiện anh chị chọn":""}. ${st.xep==="tong"?`Đủ ${n} tháng, tổng thấp nhất là <b>${esc(nhe.g.ten)}, ${vnd(tongRe(nhe))}</b>`:`Đưa trước ít nhất là <b>${esc(nhe.g.ten)}, ${vnd(nhe.t.le.truoc)}</b>`}.`:"";
-  $("#ds").innerHTML=co.map(({g,cn,t})=>`<li class="g"><div><h3>${esc(g.ten)}</h3><p class="o">${esc(noiO(cn))}</p></div>
-   <div class="giua"><p class="tien"><small>Hôm nay đưa${t.le.khac?", thấp nhất":""}</small>${vnd(t.le.truoc)}</p><div class="don">${don(t.le.truoc,"Đòn tạ: "+vnd(t.le.truoc),true)}</div></div>
-   <div class="kt">${g.camket?`<p>Trả từng tháng nhưng phải ký ${g.camket} tháng: <b>${vnd(t.le.tong)}</b></p>`:`<p>Trả từng tháng, đủ ${n} tháng: <b>${vnd(t.le.tong)}</b></p>`}${t.goi?`<p>Trả gộp: <b>${vnd(t.goi.tong)}</b>, ${t.goi.tong===t.le.tong?`cùng tiền nhưng được ${t.goi.k*t.goi.m} tháng`:`rẻ hơn ${vnd(t.le.tong-t.goi.tong)}`}. Đổi lại phải đưa trước ${vnd(t.goi.truoc)}${t.goi.k>1?` mỗi ${t.goi.m} tháng`:` cho ${t.goi.m} tháng`}${t.goi.n?` (${esc(t.goi.n)})`:""}.</p>`:""}</div>
-   ${g.cong?`<p class="luuy">Chưa gồm ${esc(g.cong)}.</p>`:""}${g.khoang?`<p class="luuy">${esc(g.khoang)}</p>`:""}${nut(g,true)}${chiTiet(g,cn)}</li>`).join("")||`<li class="trong"><p>Chưa có phòng nào công khai giá mà hợp hết các điều kiện này.</p><button type="button" class="b1" id="xoa">Bỏ hết điều kiện</button></li>`;
-  $("#chua").innerHTML=chua.length?`<div class="chua"><h2>Chưa có giá đầy đủ</h2></div><p>Trang của phòng không ghi giá, hoặc ghi chưa rõ. Anh chị đang tập ở đây thì báo giúp để người sau đỡ phải hỏi.</p>${chua.map(({g,cn})=>`<div class="g"><div><h3>${esc(g.ten)}</h3><p class="o">${esc(noiO(cn))}</p></div><p class="tu giua">${esc(g.tu||"Chưa có giá")}</p>${nut(g,false)}${chiTiet(g,cn)}</div>`).join("")}`:"";
-  st.chon=st.chon.filter(id=>co.some(x=>x.g.id===id));khay();
-  const q=new URLSearchParams();if(st.kv)q.set("kv",st.kv);if(n!==3)q.set("n",n);history.replaceState(null,"",q.toString()?"#"+q:location.pathname+location.search);
-}
-function khay(){const k=st.chon.length;$("#tray").hidden=!k;document.body.classList.toggle("co-tray",!!k);
-  $("#tray-t").textContent=k===1?"Chọn thêm 1 hoặc 2 phòng":`Đã chọn ${k} phòng`;$("#so").disabled=k<2}
+  const g=st.ds[st.i],body=document.body;body.classList.remove("intro");if(!g)return;
+  const G=goiCua(g),p=G[st.goi],y=luuY(g);
+  $("#ten").textContent=g.ten;
+  $("#tien").classList.toggle("dai",!!p&&p.p>=1e7);if(p){$("#nhan").textContent=st.goi&&G[st.goi].m===g.camket?`Tổng cam kết ${g.camket} tháng`:G.length>1&&!st.goi?"Hôm nay đưa":"Đưa trước";demTien(p.p);nen(p.p);san?.don.dat(p.p)}
+  else{cancelAnimationFrame(raf);soCu=0;$("#nhan").textContent="Trang của phòng";$("#tien").textContent="Chưa rõ giá";nen(0);san?.don.dat(0)}
+  $("#tien").style.fontSize=p?"":"clamp(3.25rem,15vw,6rem)";
+  const L=$("#luuy");L.hidden=!(y.length||(!p&&g.tu));
+  $("#goi").innerHTML=p?G.map((x,i)=>`<button type="button" data-goi="${i}" aria-pressed="${i===st.goi}" aria-label="Gói ${esc(x.ten)}">${i===st.goi?esc(x.ten):esc(x.ten.replace(" tháng",""))}</button>`).join(""):`<button type="button" data-mo="bao">Báo giá giúp</button>`;
+  const S=$("#so");S.hidden=!p||(st.ghim===g.id);S.textContent=st.ghim?"Chọn chỗ nào?":"Để so";S.classList.toggle("chot",!!st.ghim);
+  $("#dock").innerHTML=[["dau","Ở đâu"],["xe","Gửi xe"],["thu","Tập thử"],["co","Có gì"],["biet","Coi chừng"],["hop","Hợp ai"]].map(([k,t])=>`<button type="button" data-mo="${k}"${k==="biet"?' class="tb"':""}><i>${svg(k)}</i>${t}</button>`).join("");
+  $("#vach").innerHTML=st.ds.map((_,i)=>`<span class="${i===st.i?"on":""}"></span>`).join("");
+  $("#doc").textContent=`${g.ten}, ${p?p.ten+" "+vnd(p.p):"chưa rõ giá"}. Phòng ${st.i+1} trên ${st.ds.length}.`;
+  history.replaceState(null,"","#"+g.id)}
+function qua(d){if(document.body.classList.contains("intro"))return vao();if(!st.ds.length)return;st.i=(st.i+d+st.ds.length)%st.ds.length;st.goi=0;ve()}
+function boGhim(){st.ghim=null;$("#ghim").hidden=true;san?.so(null)}
+function ghim(){const g=st.ds[st.i];st.ghim=g.id;$("#g-ten").textContent=g.ten;$("#g-tien").textContent=vnd(mot(g));$("#ghim").hidden=false;san?.so(mot(g));qua(1)}
+function vao(){loc();ve()}
 
-function soSanh(){
-  const n=st.n, xs=st.chon.map(id=>{const g=GYMS.find(x=>x.id===id),cn=chiNhanh(g);return{g,cn,t:tinh(g,cn,n)}});
-  const re=x=>Math.min(x.t.le.tong,x.t.goi?x.t.goi.tong:Infinity);
-  const nhe=[...xs].sort((a,b)=>(a.g.camket?1:0)-(b.g.camket?1:0)||a.t.le.truoc-b.t.le.truoc)[0], reN=[...xs].sort((a,b)=>re(a)-re(b))[0];
-  const nhi=[...xs].filter(x=>x!==nhe).sort((a,b)=>a.t.le.truoc-b.t.le.truoc)[0];
-  const thu=xs.filter(x=>x.g.mienphi&&x.t.le.truoc-nhe.t.le.truoc<=1e5)[0];
-  let kl=thu&&thu!==nhe?`<div class="kl"><b class="big">Thử ${esc(thu.g.ten)} trước</b><p>Vì có ${thu.g.mienphi} cho khách lần đầu, chưa phải đưa đồng nào. Tháng đầu hai nơi chỉ chênh ${vnd(thu.t.le.truoc-nhe.t.le.truoc)}, nên chọn chỗ tiện đường quan trọng hơn. Thử không thích thì qua ${esc(nhe.g.ten)}, ${vnd(nhe.t.le.truoc)} một tháng.</p>`:`<div class="kl"><b class="big">Bắt đầu ở ${esc(nhe.g.ten)}</b><p>Vì tháng đầu chỉ đưa ${vnd(nhe.t.le.truoc)}, ít hơn ${esc(nhi.g.ten)} ${vnd(nhi.t.le.truoc-nhe.t.le.truoc)}. Tập thử một tháng, thấy không hợp thì bỏ cũng nhẹ.</p>`;
-  if(reN!==nhe)kl+=`<p>Đã chắc tập đủ ${n} tháng thì ${esc(reN.g.ten)} rẻ hơn: ${vnd(re(reN))}, so với ${vnd(re(nhe))}.</p>`;
-  kl+=xs.filter(x=>x!==(thu||nhe)).map(x=>`<p>Chọn ${esc(x.g.ten)} nếu anh chị là: ${esc(x.g.hop.charAt(0).toLowerCase()+x.g.hop.slice(1))}.</p>`).join("")+"</div>";
-  const hang=(ten,f)=>`<tr><th scope="row">${ten}</th>${xs.map(x=>`<td>${f(x)}</td>`).join("")}</tr>`;
-  $("#so-nd").innerHTML=kl+`<div class="cuon" tabindex="0" role="region" aria-label="Bảng so sánh"><table class="ss" style="--c:${xs.length}"><thead><tr><td></td>${xs.map(x=>`<th scope="col">${esc(x.g.ten)}</th>`).join("")}</tr></thead><tbody>`+
-   hang("Hôm nay đưa",x=>`<b>${vnd(x.t.le.truoc)}</b>`)+hang(`Rẻ nhất cho ${n} tháng`,x=>`<b>${vnd(re(x))}</b>${x.g.camket?`, phải ký ${x.g.camket} tháng`:x.t.goi?`, đưa trước ${vnd(x.t.goi.truoc)}`:", trả từng tháng"}`)+
-   hang("Phí chưa tính",x=>esc(x.g.cong||"Trang không nhắc phí khác"))+hang("Gửi xe",x=>esc(x.g.xe||"Chưa ghi, nhớ hỏi"))+hang("Thử trước",x=>esc(x.g.thu||"Chưa ghi, nhớ hỏi"))+
-   hang("Giờ mở",x=>{const s=[...new Set(x.cn.map(gioChu))];return esc(s.slice(0,3).join("; "))+(s.length>3?"…":"")})+hang("Địa chỉ",x=>esc(noiO(x.cn)))+hang("Cần biết",x=>esc(x.g.biet[0]))+hang("Không hợp với",x=>esc(x.g.khonghop))+"</tbody></table></div>";
-  $("#d-so").showModal();
-}
-$("#f").addEventListener("submit",e=>e.preventDefault());
-$("#f").addEventListener("change",()=>{st.kv=$("#kv").value;st.n=+document.querySelector("[name=n]:checked").value;st.gio=$("#gio").value;st.xep=$("#xep").value;st.nu=$("#nu").checked;ve()});
+const nguon=g=>`<p class="nguon">Nguồn: <a href="${g.web}" target="_blank" rel="noopener">trang của phòng</a>${g.chinhsach?`, <a href="${g.chinhsach}" target="_blank" rel="noopener">chính sách hoàn phí</a>`:""}${g.tin?`, <a href="${g.tin}" target="_blank" rel="noopener">tin Tuổi Trẻ</a>`:""}. Tra ngày ${NGAY_TRA}.</p>`;
+const li=a=>`<ul class="ds">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+const TAM={
+ dau:g=>[`${cnCua(g).length} chỗ`,li(cnCua(g).map(c=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c[1]+", "+c[2]+", TP.HCM")}" target="_blank" rel="noopener">${esc(c[1])}</a><small>${esc(c[2])}. ${gio(c)}${c[5]?.p1?`. 1 tháng ${vnd(c[5].p1)}`:""}${c[5]?.w?". Có khu nữ":""}${c[5]?.n?`. <b>${esc(c[5].n)}</b>`:""}</small>`))],
+ xe:g=>["Gửi xe",`<p class="lon">${esc(g.xe||"Trang không ghi. Nhớ hỏi trước.")}</p>`+nguon(g)],
+ thu:g=>["Tập thử",`<p class="lon">${esc(g.thu||"Trang không ghi. Nhớ hỏi trước.")}</p>`+nguon(g)],
+ co:g=>["Có gì",li(g.co.map(esc))+nguon(g)],
+ biet:g=>["Coi chừng",li(g.biet.map(esc))+nguon(g)],
+ hop:g=>["Hợp ai",`<p class="lon">Hợp: ${esc(thuong(g.hop))}.</p><p class="lon">Không hợp: ${esc(thuong(g.khonghop))}.</p>`],
+ luuy:g=>["Lưu ý về giá",li([...luuY(g),g.plans.length?"":g.tu].filter(Boolean).map(esc))+nguon(g)],
+ so:g=>{const a=GYMS.find(x=>x.id===st.ghim),[n,k]=[a,g].sort((x,y)=>(x.camket?1:0)-(y.camket?1:0)||mot(x)-mot(y)),ch=Math.abs(mot(k)-mot(n)),thu=k.mienphi&&ch<=1e5;
+   return[thu?`Thử ${k.ten} trước`:`Bắt đầu ở ${n.ten}`,`<p class="lon">${thu?`Có ${k.mienphi}. Tháng đầu hai nơi chỉ chênh ${vnd(ch)}.`:n.mienphi?`Có ${n.mienphi}, rồi mới phải đưa ${vnd(mot(n))}.`:k.camket&&!n.camket?`Không phải ký hợp đồng ${k.camket} tháng.`:ch?`Tháng đầu nhẹ hơn ${vnd(ch)}. Không hợp thì bỏ cũng ít tiếc.`:"Tháng đầu hai nơi bằng tiền. Chọn chỗ gần nhà hơn."}</p>`+li([n,k].map(x=>`<b>${esc(x.ten)}</b>: ${esc(thuong(x.hop))}<small>Không hợp: ${esc(thuong(x.khonghop))}</small>`))]},
+ loc:()=>["Tập ở đâu?",`<div class="cs"><button type="button" data-kv="" aria-pressed="${!st.kv}">Cả thành phố</button>${QUAN.map(q=>`<button type="button" data-kv="${q}" aria-pressed="${st.kv===q}">${q}</button>`).join("")}</div><div class="cs"><button type="button" data-bat="khuya" aria-pressed="${st.khuya}">Mở 24/24</button><button type="button" data-bat="nu" aria-pressed="${st.nu}">Có khu nữ</button></div><p id="loc-kq" class="nguon" role="status">${st.ds.length||GYMS.length} phòng</p>`],
+ menu:()=>["Xem thêm",`<div class="mn"><button type="button" class="a" data-mo="danhsach">Tất cả phòng</button><button type="button" class="b" data-mo="ky">Trước khi ký</button><button type="button" data-mo="dong">Phòng đã đóng</button><button type="button" data-mo="dau1">Buổi đầu đi gym</button><button type="button" data-mo="bao">Báo giá anh chị đang trả</button><a href="bang.html">Bảng chi tiết theo số tháng</a><button type="button" data-mo="ve">Số liệu từ đâu</button></div>`],
+ danhsach:()=>{const a=[...GYMS].sort((x,y)=>(x.plans[0]?.p??1e12)-(y.plans[0]?.p??1e12));return["Tất cả phòng",`<div class="dm">${a.map(g=>{const c=g.cn.map(x=>x[5]?.p1||g.plans[0]?.p);return`<button type="button" data-toi="${g.id}">${esc(g.ten)}<b>${g.plans.length?vnd(Math.min(...c)):"Chưa rõ"}</b></button>`}).join("")}</div>`]},
+ ky:()=>["Trước khi ký",[["Tổng tháng đầu?","Hỏi trọn số tiền, kể cả phí gia nhập, làm thẻ, gửi xe."],["Nghỉ ngang thì hoàn sao?","Xin chỉ đúng dòng ghi công thức hoàn tiền trong hợp đồng."],["Phòng đóng thì sao?","Hỏi mình có được chọn hoàn tiền không, hay bị chuyển chỗ khác."],["Bảo lưu được không?","Mấy lần, mỗi lần bao nhiêu ngày, mất phí bao nhiêu."],["Có tự gia hạn không?","Có thì hỏi phải báo hủy trước mấy ngày."],["Luật nói gì?",'Gói từ 3 tháng phải có hợp đồng giấy và mình được giữ một bản (<a href="https://vcc.gov.vn/default.aspx?do=detail&id=ad4a020b-da3f-4a5e-a03a-de46a5d2747c&page=news">Ủy ban Cạnh tranh Quốc gia</a>). Dịch vụ dài hạn thì khách được dừng và chỉ trả phần đã dùng, trừ khi hai bên thỏa thuận khác (<a href="https://dantri.com.vn/kinh-doanh/phong-gym-dong-cua-khach-co-duoc-doi-lai-tien-goi-tap-20261019145752121.htm">Dân trí</a>). Cần hỏi thì gọi <a href="tel:18006838">1800 6838</a>.']].map(x=>`<details name="ky"><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("")],
+ dong:()=>["Phòng đã đóng",DA_DONG.map(d=>`<details name="dg"><summary>${d[0]==="Citigym"?"Citigym, 3 chỗ":d[0]}</summary><p>${d[1]} <a href="${d[2]}" target="_blank" rel="noopener">Nguồn</a></p></details>`).join("")],
+ dau1:()=>["Buổi đầu đi gym",[["Mang gì?","Giày sạch, khăn, nước, ổ khóa nhỏ, căn cước."],["Tới nơi nói gì?","“Em tập lần đầu, cho em đi xem một vòng trước.” Xem xong rồi mới nói chuyện tiền."],["Đi giờ nào?","Đúng giờ mình sẽ tập. Vắng lúc 10h sáng chưa chắc vắng lúc 19h."],["Bị mời “chỉ hôm nay”?","Xin hợp đồng về đọc, mai trả lời."]].map(x=>`<details name="bd"><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("")],
+ ve:()=>["Số liệu từ đâu",li([`Giá, địa chỉ và giờ mở lấy từ trang của chính phòng tập, tra ngày ${NGAY_TRA}.`,"Em chưa đến từng nơi. Giá có thể đổi, nên gọi trước khi đi.","Đây là những phòng tìm được trang chính thức, chưa phải mọi phòng ở TP.HCM.","Trang không nhận tiền của phòng nào có tên ở đây.","Bánh tạ làm tròn đến 100.000đ. Quận ghi theo tên cũ."])],
+ bao:g=>["Báo giá giúp",`<form id="fb"><label>Phòng nào<input id="b-ten" required maxlength="80" autocomplete="off" value="${esc(document.body.classList.contains("intro")?"":g?.ten||"")}"></label><label>Mấy tháng<input id="b-thang" inputmode="numeric" maxlength="3" autocomplete="off"></label><label>Đã trả bao nhiêu<input id="b-tien" inputmode="numeric" maxlength="14" autocomplete="off"></label><button class="b1">Chép nội dung</button><p id="b-kq" role="status">Trang không lưu gì. Chép xong thì dán vào bình luận bài viết đã dẫn anh chị tới đây.</p><textarea id="b-out" rows="4" readonly hidden aria-label="Nội dung để chép"></textarea></form>`]
+};
+const D=$("#d");
+function mo(k){const[a,b]=TAM[k](st.ds[st.i]);$("#d-h").textContent=a;$("#d-nd").innerHTML=b;D.scrollTop=0;if(!D.open){D.showModal();san?.nghi(true)}}
 document.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.mo){st.mo.has(d.mo)?st.mo.delete(d.mo):st.mo.add(d.mo);const m=st.mo.has(d.mo);$("#ct-"+d.mo).hidden=!m;b.setAttribute("aria-expanded",m);b.textContent=m?"Thu gọn":"Đi lần đầu cần biết gì"}
-  else if(d.chon){const i=st.chon.indexOf(d.chon);if(i>=0)st.chon.splice(i,1);else{if(st.chon.length===3){$("#tray-t").textContent="So tối đa 3 phòng. Bỏ bớt một phòng rồi chọn lại.";return}st.chon.push(d.chon)}const c=st.chon.includes(d.chon);b.setAttribute("aria-pressed",c);b.textContent=c?"Đã chọn":"Chọn để so";khay()}
-  else if("bao" in d){$("#fb").reset();$("#b-kq").textContent="";$("#b-out").hidden=true;$("#b-ten").value=d.bao;$("#d-bao").showModal()}
-  else if("dong" in d)b.closest("dialog").close();
-  else if(b.id==="so")soSanh();
-  else if(b.id==="bo"){st.chon=[];ve()}
-  else if(b.id==="xoa"){$("#f").reset();$("#kv").value="";$("#f").dispatchEvent(new Event("change"))}
-});
-document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
-$("#fb").addEventListener("submit",async e=>{e.preventDefault();
-  const v=i=>$("#b-"+i).value.trim(),t=["Báo giá phòng gym: "+v("ten"),v("thang")&&"Gói: "+v("thang")+" tháng",v("tien")&&"Đã trả: "+v("tien"),v("khi")&&"Mua: "+v("khi"),v("ghi")&&"Nên biết: "+v("ghi")].filter(Boolean).join("\n");
-  const o=$("#b-out");o.value=t;o.hidden=false;
-  try{await navigator.clipboard.writeText(t);$("#b-kq").textContent="Đã chép. Giờ dán vào bình luận bài viết giúp em."}
-  catch(_){o.focus();o.select();$("#b-kq").textContent="Máy chưa cho tự chép. Nhấn giữ ô bên dưới để chép."}
-});
-$("#dadong").innerHTML=DA_DONG.map(d=>`<li><b>${d[0]}.</b> ${d[1]} <a href="${d[2]}" target="_blank" rel="noopener">Nguồn</a></li>`).join("");
-ve();
-})();
+  if(e.target===D)return D.close();const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.mo)mo(d.mo);else if(d.goi){st.goi=+d.goi;ve();$(`[data-goi="${d.goi}"]`)?.focus({preventScroll:true})}
+  else if("kv"in d||d.bat){if(d.bat)st[d.bat]=!st[d.bat];else st.kv=d.kv;const cuon=D.scrollTop;loc(true);mo("loc");D.scrollTop=cuon;if(st.ds.length)ve();else $("#loc-kq").textContent="Chưa có phòng nào hợp. Bỏ bớt một điều kiện giúp em."}
+  else if(d.toi){D.close();st.kv="";st.khuya=st.nu=false;loc();st.i=st.ds.findIndex(g=>g.id===d.toi);ve()}
+  else if(b.id==="d-x")D.close();else if(b.id==="vao")vao();else if(b.id==="truoc")qua(-1);else if(b.id==="tiep")qua(1);
+  else if(b.id==="so")st.ghim?mo("so"):ghim();else if(b.id==="g-bo"){boGhim();ve()}});
+D.addEventListener("close",()=>{san?.nghi(false);if(!st.ds.length&&!document.body.classList.contains("intro")){st.kv="";st.khuya=st.nu=false;loc();ve()}});
+document.addEventListener("submit",async e=>{e.preventDefault();const v=i=>$("#b-"+i).value.trim(),t=["Báo giá phòng gym: "+v("ten"),v("thang")&&`Gói: ${v("thang")} tháng`,v("tien")&&"Đã trả: "+v("tien")].filter(Boolean).join("\n");
+  try{await navigator.clipboard.writeText(t);$("#b-kq").textContent="Đã chép. Giờ dán vào bình luận giúp em."}catch{const o=$("#b-out");o.hidden=false;o.value=t;o.focus();o.select();$("#b-kq").textContent="Nhấn giữ ô bên dưới để chép."}});
+addEventListener("keydown",e=>{if(D.open||e.target.matches("input,textarea"))return;if(e.key==="ArrowRight")qua(1);if(e.key==="ArrowLeft")qua(-1)});
+let vuot=null;addEventListener("pointerdown",e=>{vuot=D.open||e.target.closest("button,a,.goi")?null:[e.clientX,e.clientY]});
+addEventListener("pointerup",e=>{if(!vuot)return;const x=e.clientX-vuot[0],y=e.clientY-vuot[1];vuot=null;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.3)qua(x<0?1:-1)});
+addEventListener("pointercancel",()=>vuot=null);
+
+$("#cau").innerHTML='Tập 8 tháng thì <a href="https://dantri.com.vn/kinh-doanh/phong-gym-dong-cua-khach-co-duoc-doi-lai-tien-goi-tap-20261019145752121.htm" target="_blank" rel="noopener">phòng tạm dừng</a>.';
+$("#nhan").textContent="Đã đưa trước gần";
+const id0=location.hash.slice(1);$("#tien").textContent="30.000.000đ";$("#tien").classList.add("dai");
+await moSan();window.__san=san;
+if(GYMS.some(g=>g.id===id0)){loc();st.i=st.ds.findIndex(g=>g.id===id0);ve()}else if(document.body.classList.contains("intro")){demTien(3e7);san?.don.dat(3e7)}else ve();
