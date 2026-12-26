@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cơm Tấm Sen Hồng</title>
+<meta name="claude:search" content="Website một trang của một quán cơm tấm Sài Gòn: tên quán dán chữ đỏ lên tấm kính như tủ kiếng xe cơm, đè lên ảnh đĩa cơm thật, bảng giá chọn món để xem ảnh, một ngày của bếp than theo giờ, ảnh quầy vỉa hè và giờ mở cửa. Giống trang web của quán ăn địa phương, màu đỏ đề can và xanh sứ.">
+<meta name="description" content="Cơm tấm sườn nướng than, bì, chả trứng. Mở 6:00 đến 21:00 hằng ngày ở Quận 3, giao tận nơi.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@800;900&family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Cơm Tấm Sen Hồng","servesCuisine":"Cơm tấm","telephone":"0900 000 088","priceRange":"38.000đ–75.000đ","openingHours":"Mo-Su 06:00-21:00","address":{"@type":"PostalAddress","streetAddress":"88 đường Mẫu, Phường 7","addressLocality":"Quận 3, TP.HCM","addressCountry":"VN"}}</script>
+<style>
+/* VOICE everyday: quán quen đầu hẻm, nói thẳng, ấm
+   IDEA tủ kiếng xe cơm tấm với chữ dán đề can + đĩa sứ viền xanh
+   PICTURE ảnh đĩa cơm thật tràn mép, tấm kính dán tên quán đè lên
+   COLOUR trắng giấy, chữ than, đỏ đề can, xanh sứ, kính tủ
+   TYPE Phudu (bảng hiệu Sài Gòn) + Be Vietnam Pro
+   LAYOUT laptop: kính trái, ảnh phải tràn mép; điện thoại: ảnh, kính đè mép dưới, trạng thái */
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#16120f);--ink:light-dark(#2a211c,#f3ece4);--mute:light-dark(#6e625a,#b3a89e);--red:#d4231c;--redtext:light-dark(#c01f18,#ff6b5e);--blue:light-dark(#2b5aa8,#8fb2ee);--glass:light-dark(#dcebe6,#1d2a27);--rule:light-dark(#e6ded6,#3a312b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,.price,.decal{font-family:Phudu,'Be Vietnam Pro',sans-serif;font-weight:900;line-height:1.02;letter-spacing:-.01em}
+h2{font-size:clamp(34px,4.4vw,56px);margin:0 0 .5em;text-wrap:balance}
+p{max-width:62ch;text-wrap:pretty}
+
+/* thanh trên */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .in{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 22px Phudu,sans-serif;margin-right:auto}
+.mark svg{width:40px;height:40px;flex:none}
+.top nav{display:flex;gap:22px;font-weight:500}
+.top nav a{text-decoration:none;padding:10px 0}
+.top nav a:hover{color:var(--redtext)}
+.call{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;border-radius:6px;white-space:nowrap}
+.call:hover{background:#b51b15}
+@media(max-width:760px){.top nav{display:none}.top .call{display:none}}
+
+/* hero: ảnh thật + tấm kính */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+.hero .ph{position:relative;aspect-ratio:4/3.4;overflow:hidden}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:60% 30%}
+.glass{position:relative;margin:-36px 16px 0;padding:28px 26px 30px;background:linear-gradient(160deg,rgba(236,246,243,.86),rgba(206,228,221,.78));-webkit-backdrop-filter:blur(3px) saturate(1.1);backdrop-filter:blur(3px) saturate(1.1);border:10px solid #c9cdd0;border-top-color:#e4e7e9;border-left-color:#d7dadd;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 18px 40px rgba(0,0,0,.35);overflow:hidden;color:#2a211c}
+.glass::after{content:"";position:absolute;inset:-40% auto -40% -60%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg) translateX(var(--sweep,420%));pointer-events:none}
+.decal{display:block;white-space:nowrap;color:var(--red);font-size:clamp(56px,15vw,150px);text-shadow:3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,0 4px 0 #fff,0 -4px 0 #fff,4px 0 0 #fff,-4px 0 0 #fff,6px 8px 0 rgba(0,0,0,.12)}
+.decal span{display:inline-block}
+.glass h1{font-size:clamp(34px,5vw,60px);color:#2b5aa8;margin:.14em 0 .1em;text-shadow:2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff}
+.glass .what{font:700 clamp(18px,2vw,22px)/1.3 'Be Vietnam Pro',sans-serif;margin:0}
+@media(min-width:900px){
+ .hero{grid-template-columns:minmax(0,1240px);justify-content:center;min-height:min(86svh,800px);padding:0 max(4vw,16px)}
+ .hero .ph{position:absolute;inset:0;aspect-ratio:auto}
+ .hero .ph img{object-position:50% 55%}
+ .decal{font-size:clamp(72px,7.2vw,124px)}
+ .glass{justify-self:start;align-self:center;width:min(640px,52%);margin:56px 0;z-index:2;padding:40px 44px 44px;background:linear-gradient(160deg,rgba(236,246,243,.72),rgba(206,228,221,.6))}
+}
+.status{border-bottom:1px solid var(--rule)}
+.status{padding-block:22px}
+.status .in{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+.live{display:flex;align-items:center;gap:10px;font-weight:700}
+.live i{width:12px;height:12px;border-radius:50%;background:#2f9e44;box-shadow:0 0 0 4px color-mix(in srgb,#2f9e44 25%,transparent)}
+.live.closed i{background:var(--mute);box-shadow:none}
+.status .addr{color:var(--mute)}
+.status .acts{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.ghost{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:2px solid var(--ink);border-radius:6px;text-decoration:none;font-weight:700;white-space:nowrap}
+.ghost:hover{background:var(--ink);color:var(--paper)}
+
+/* bảng giá dán kiếng */
+.menu{background:var(--glass);padding:clamp(48px,7vw,96px) 0}
+.menu .grid{display:grid;gap:36px}
+@media(min-width:900px){.menu .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.plate{position:sticky;top:96px}}
+.plate{position:relative;aspect-ratio:1;border-radius:50%;padding:14px;background:#fff;box-shadow:0 0 0 10px #fff,0 0 0 13px #2b5aa8,0 0 0 18px #fff,0 0 0 20px #2b5aa8,0 24px 50px rgba(30,40,60,.25);margin:20px;overflow:hidden}
+.plate img{width:100%;height:100%;object-fit:cover;border-radius:50%;transition:opacity .35s ease}
+.plate figcaption{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:var(--red);color:#fff;font:900 22px Phudu,sans-serif;padding:6px 14px;border-radius:4px;white-space:nowrap}
+.board h3{font:900 26px Phudu,sans-serif;color:var(--blue);margin:30px 0 4px}
+.board h3:first-of-type{margin-top:0}
+.dish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);padding:14px 4px;font:inherit;color:inherit;cursor:pointer}
+.dish:hover,.dish[aria-pressed=true]{background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.dish b{font-weight:700;font-size:18px}
+.dish small{grid-column:1;color:var(--mute);font-size:15px}
+.price{grid-row:1/span 2;grid-column:2;align-self:center;color:var(--redtext);font-size:30px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dish.text{cursor:default}
+.dish.text:hover{background:none}
+.hint{color:var(--mute);font-size:15px;margin:0 0 18px}
+
+/* bếp than */
+.day{padding:clamp(48px,7vw,96px) 0}
+.day .grid{display:grid;gap:36px}
+@media(min-width:900px){.day .grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
+.day figure{margin:0;position:relative}
+.day figure img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px}
+.day figure{margin-right:20px}
+.day figure img+img{position:absolute;width:44%;right:-14px;bottom:-26px;border:8px solid var(--paper);aspect-ratio:3/4}
+.times{list-style:none;margin:28px 0 0;padding:0}
+.times li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--rule)}
+.times time{font:900 30px/1 Phudu,sans-serif;color:var(--redtext);white-space:nowrap}
+.times b{display:block}
+.times span{color:var(--mute)}
+
+/* vỉa hè */
+.street{background:#2a211c;color:#f3ece4;padding:clamp(48px,7vw,96px) 0}
+.street .grid{display:grid;gap:36px}
+@media(min-width:900px){.street .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.street .pics{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+.street .pics img{width:100%;height:clamp(260px,34vw,460px);object-fit:cover;border-radius:4px}
+.street .grid{align-items:center}
+.street h2{color:#fff}
+.street p{color:#d9cfc5}
+.facts{display:grid;gap:22px;margin-top:26px}
+.facts h3{font:700 15px 'Be Vietnam Pro',sans-serif;color:#c9bdb2;margin:0 0 4px}
+.facts p{margin:0;color:#fff;font-size:18px}
+.facts table{border-collapse:collapse;width:100%;max-width:26em}
+.facts td{padding:3px 0;color:#fff}.facts td+td{text-align:right;white-space:nowrap}
+.street .call{margin-top:28px}
+.street .ghost{border-color:#f3ece4;margin-top:28px}
+.street .ghost:hover{background:#f3ece4;color:#2a211c}
+
+footer{padding:36px 0 40px;font-size:14px;color:var(--mute)}
+footer p{max-width:none;margin:.3em 0}
+footer details{margin-top:10px}
+footer summary{cursor:pointer;min-height:28px}
+footer li{margin:4px 0}
+
+.bar{position:fixed;inset:auto 0 0 0;z-index:20;display:none;grid-template-columns:1.3fr 1fr 1fr;background:var(--paper);border-top:1px solid var(--rule);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}
+.bar a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:6px;text-decoration:none;font-weight:700;border:2px solid var(--ink)}
+.bar a:first-child{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:760px){.bar{display:grid}body{padding-bottom:72px}}
+
+@media(prefers-reduced-motion:no-preference){
+ .js .decal span{opacity:0;transform:scale(1.12) rotate(-3deg);animation:stick .42s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i) * 90ms + 250ms)}
+ .js .glass::after{animation:sweep 1.4s ease-in-out 1.2s forwards;--sweep:-120%}
+ @keyframes stick{to{opacity:1;transform:none}}
+ @keyframes sweep{from{transform:skewX(-18deg) translateX(-120%)}to{transform:skewX(-18deg) translateX(420%)}}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="in">
+  <a class="mark" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff" stroke="#2b5aa8" stroke-width="2"/><circle cx="20" cy="20" r="15" fill="none" stroke="#2b5aa8" stroke-width="1.5" stroke-dasharray="2.4 2.4"/><circle cx="20" cy="20" r="10.5" fill="#d4231c"/><path d="M14.5 21.5c2-3.4 9-3.4 11 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Sen Hồng</a>
+  <nav aria-label="Trang"><a href="#thuc-don">Thực đơn</a><a href="#bep-than">Bếp than</a><a href="#ghe-quan">Ghé quán</a></nav>
+  <a class="call" href="tel:0900000088">Gọi đặt món 0900 000 088</a>
+ </div>
+</header>
+
+<main>
+<section class="hero">
+ <div class="ph"><img src="assets/anh/hero.webp" alt="Đĩa cơm tấm sườn nướng, thịt nướng, mỡ hành trên đĩa sứ viền xanh" width="1600" height="1600" fetchpriority="high"></div>
+ <div class="glass">
+  <span class="decal" aria-label="Cơm tấm"><span style="--i:0">C</span><span style="--i:1">Ơ</span><span style="--i:2">M</span> <span style="--i:3">T</span><span style="--i:4">Ấ</span><span style="--i:5">M</span></span>
+  <h1>Sen Hồng</h1>
+  <p class="what">Sườn nướng than, bì, chả trứng. Ăn tại quán hoặc giao trong Quận 3.</p>
+ </div>
+</section>
+
+<section class="status" aria-label="Tình trạng quán">
+ <div class="in">
+  <div class="live" id="live"><i></i><span id="live-text">Mở cửa 6:00 – 21:00 hằng ngày</span></div>
+  <div class="addr">88 đường Mẫu, Phường 7, Quận 3</div>
+  <div class="acts"><a class="ghost" href="https://zalo.me/0900000088">Nhắn Zalo</a><a class="ghost" href="https://www.google.com/maps/search/?api=1&amp;query=C%C6%A1m%20T%E1%BA%A5m%20Sen%20H%E1%BB%93ng%20Qu%E1%BA%ADn%203">Chỉ đường</a></div>
+ </div>
+</section>
+
+<section class="menu" id="thuc-don">
+ <div class="in grid">
+  <figure class="plate"><img id="plate-img" src="assets/anh/blue.webp" alt="Cơm sườn nướng" width="1100" height="1467" loading="lazy"><figcaption id="plate-cap">Cơm sườn nướng</figcaption></figure>
+  <div class="board">
+   <h2>Bảng giá</h2>
+   <p class="hint">Chọn một món để xem đĩa thật.</p>
+   <h3>Cơm tấm</h3>
+   <button class="dish" data-img="blue" aria-pressed="true"><b>Cơm sườn nướng</b><small>Sườn cốt lết ướp từ đêm trước, nướng than</small><span class="price">45.000đ</span></button>
+   <button class="dish" data-img="bichao"><b>Cơm sườn bì chả</b><small>Đủ bộ ba, lần đầu ghé thì gọi món này</small><span class="price">55.000đ</span></button>
+   <button class="dish" data-img="opla"><b>Cơm sườn trứng ốp la</b><small>Trứng lòng đào, thêm chả</small><span class="price">52.000đ</span></button>
+   <button class="dish" data-img="suon"><b>Cơm sườn cọng</b><small>Sườn non nguyên cọng, gặm tới xương</small><span class="price">50.000đ</span></button>
+   <button class="dish" data-img="ga"><b>Cơm đùi gà nướng</b><small>Đùi gà góc tư, da giòn</small><span class="price">50.000đ</span></button>
+   <button class="dish" data-img="hero"><b>Cơm đặc biệt Sen Hồng</b><small>Sườn, thịt nướng, bì, chả, trứng</small><span class="price">75.000đ</span></button>
+   <h3>Gọi thêm</h3>
+   <div class="dish text"><b>Sườn nướng thêm</b><span class="price">25.000đ</span></div>
+   <div class="dish text"><b>Chả trứng hấp</b><span class="price">12.000đ</span></div>
+   <div class="dish text"><b>Canh khổ qua dồn thịt</b><span class="price">20.000đ</span></div>
+   <div class="dish text"><b>Trà đá</b><small>Miễn phí khi ăn tại quán</small><span class="price">0đ</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="day" id="bep-than">
+ <div class="in grid">
+  <figure><img src="assets/anh/grill.webp" alt="Gắp sườn trên vỉ nướng than" width="1100" height="1467" loading="lazy"><img src="assets/anh/suon2.webp" alt="Miếng sườn nướng cận cảnh, rắc hành lá" width="1100" height="1334" loading="lazy"></figure>
+  <div>
+   <h2>Một ngày của bếp than</h2>
+   <p>Sườn không nướng sẵn để trong tủ. Than được nhóm trước giờ mở cửa và giữ đỏ tới lúc dọn quán.</p>
+   <ol class="times">
+    <li><time>22:00</time><div><b>Ướp sườn cho ngày mai</b><span>Sả, tỏi, mật ong, nước mắm, để qua đêm.</span></div></li>
+    <li><time>5:15</time><div><b>Nhóm than, hấp chả</b><span>Chả trứng hấp mẻ đầu, bì trộn thính.</span></div></li>
+    <li><time>6:00</time><div><b>Mở bán</b><span>Mẻ sườn đầu tiên lên vỉ.</span></div></li>
+    <li><time>11:30</time><div><b>Giờ đông nhất</b><span>Gọi trước để không phải chờ.</span></div></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="street" id="ghe-quan">
+ <div class="in grid">
+  <div class="pics"><img src="assets/anh/street.webp" alt="Quầy cơm tấm ngoài chợ với bảng chữ đỏ" width="1100" height="925" loading="lazy"><img src="assets/anh/stools.webp" alt="Bàn ăn vỉa hè với chén nhựa xanh và bình nước mắm" width="1100" height="825" loading="lazy"></div>
+  <div>
+   <h2>Ghé quán</h2>
+   <p>Ngồi ghế nhựa ngoài vỉa hè, nước mắm pha sẵn trên bàn, trà đá tự rót.</p>
+   <div class="facts">
+    <div><h3>Địa chỉ</h3><p>88 đường Mẫu, Phường 7, Quận 3, TP.HCM</p></div>
+    <div><h3>Giờ mở cửa</h3><table><tr><td>Thứ Hai đến Chủ nhật</td><td>6:00 – 21:00</td></tr><tr><td>Mùng 1 Tết đến mùng 4</td><td>Nghỉ</td></tr></table></div>
+    <div><h3>Giao tận nơi</h3><p>Gọi hoặc nhắn Zalo 0900 000 088. Trong 2 km, quán tự giao. Xa hơn, quán gọi xe giao hàng, phí ship tính theo km và báo trước khi giao. Ghé lấy tại quán thì không mất phí.</p></div>
+   </div>
+   <a class="call" href="tel:0900000088">Gọi đặt món</a>
+   <a class="ghost" href="https://www.google.com/maps/search/?api=1&amp;query=C%C6%A1m%20T%E1%BA%A5m%20Sen%20H%E1%BB%93ng%20Qu%E1%BA%ADn%203">Mở Google Maps</a>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="in">
+  <p>Cơm Tấm Sen Hồng là quán mẫu để giới thiệu dịch vụ Web 48h. Tên quán, địa chỉ và số điện thoại là giả định.</p>
+  <details><summary>Nguồn ảnh</summary><ul id="credits"></ul></details>
+ </div>
+</footer>
+
+<nav class="bar" aria-label="Liên hệ nhanh"><a href="tel:0900000088">Gọi đặt món</a><a href="https://zalo.me/0900000088">Zalo</a><a href="https://www.google.com/maps/search/?api=1&amp;query=C%C6%A1m%20T%E1%BA%A5m%20Sen%20H%E1%BB%93ng%20Qu%E1%BA%ADn%203">Chỉ đường</a></nav>
+
+<script>
+{
+document.documentElement.classList.add('js');
+
+// giờ Sài Gòn (UTC+7) dù người xem ở múi giờ nào
+const live = document.getElementById('live'), txt = document.getElementById('live-text');
+const tick = () => {
+  const now = new Date(Date.now() + 7 * 3600e3), m = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const open = m >= 360 && m < 1260;
+  live.classList.toggle('closed', !open);
+  txt.textContent = open ? (m >= 1200 ? 'Đang mở, còn bán tới 21:00' : 'Đang mở, bếp than đỏ tới 21:00') : 'Đã đóng, mở lại lúc 6:00 sáng';
+};
+tick(); setInterval(tick, 60000);
+
+// chọn món -> đổi ảnh đĩa
+const img = document.getElementById('plate-img'), cap = document.getElementById('plate-cap');
+const dishes = [...document.querySelectorAll('.dish[data-img]')];
+const pick = b => {
+  dishes.forEach(d => d.setAttribute('aria-pressed', d === b));
+  const name = b.querySelector('b').textContent;
+  img.style.opacity = 0;
+  setTimeout(() => { img.src = `assets/anh/${b.dataset.img}.webp`; img.alt = name; cap.textContent = name; img.onload = () => { img.style.opacity = 1; }; }, 180);
+};
+dishes.forEach(b => b.addEventListener('click', () => pick(b)));
+window.pickDish = i => pick(dishes[i]);
+
+// nguồn ảnh
+const credits = [
+ ['Đĩa cơm tấm đầu trang, Cơm đặc biệt, Cơm sườn nướng', 'Phương Huy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:SG_th1n2023_(c%C6%A1m_t%E1%BA%A5m_th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng)_(6).jpg'],
+ ['Cơm sườn bì chả', 'Phương Huy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:C%C6%A1m_t%E1%BA%A5m_S%C3%A0i_G%C3%B2n_(s%C6%B0%E1%BB%9Dn_tr%E1%BB%A9ng),_ng15th8n2022.jpg'],
+ ['Cơm sườn trứng ốp la, Cơm sườn cọng, Cơm đùi gà, vỉ nướng, bàn vỉa hè', 'Phương Huy', 'CC0', 'https://commons.wikimedia.org/wiki/User:Ph%C6%B0%C6%A1ng_Huy'],
+ ['Miếng sườn nướng cận cảnh', 'Phương Huy', 'CC0', 'https://commons.wikimedia.org/wiki/File:C%C6%A1m_t%E1%BA%A5m_SG_%E1%BB%9F_ch%E1%BB%A3_BL_ng8th4n2023_(mi%E1%BA%BFng_s%C6%B0%E1%BB%9Dn_n%C6%B0%E1%BB%9Bng)_(2).jpg'],
+ ['Quầy cơm tấm ngoài chợ', 'Vietcuongdao', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%C3%89tale_de_c%C6%A1m_t%E1%BA%A5m_au_march%C3%A9.jpg'],
+];
+const ul = document.getElementById('credits');
+credits.forEach(([what, who, lic, url]) => {
+  const li = document.createElement('li'), a = document.createElement('a');
+  a.href = url; a.textContent = `${who}, Wikimedia Commons, ${lic}`;
+  li.append(`${what}: `, a); ul.append(li);
+});
+}
+</script>
+</body>
+</html>
