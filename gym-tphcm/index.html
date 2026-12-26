@@ -3,53 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Giá phòng gym TP.HCM: hôm nay phải đưa bao nhiêu tiền? | Đi Lần Đầu</title>
-<meta name="description" content="Vuốt qua 16 phòng gym ở TP.HCM và xem phải đưa trước bao nhiêu tiền, vẽ bằng bánh tạ 3D. Tra ngày 26/12/2026.">
+<title>Chỗ tập gym nào hợp với bạn? Bay trên TP.HCM để tìm | Đi Lần Đầu</title>
+<meta name="description" content="Trả lời 3 câu hỏi, bay trên bản đồ 3D TP.HCM tới phòng gym hợp nhất: gần nhà, vừa tiền, đúng giờ. Giá tra ngày 26/12/2026.">
 <link rel="canonical" href="https://kyotachau-ops.github.io/web-mau/gym-tphcm/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Phòng gym TP.HCM: hôm nay phải đưa bao nhiêu tiền?">
-<meta property="og:description" content="Vuốt qua 16 phòng gym. Càng nhiều tiền, tạ càng nặng.">
+<meta property="og:title" content="Chỗ tập gym nào ở TP.HCM hợp với bạn?">
+<meta property="og:description" content="Mỗi cột sáng là một phòng gym. Trả lời 3 câu, trang bay tới chỗ hợp nhất.">
 <meta property="og:url" content="https://kyotachau-ops.github.io/web-mau/gym-tphcm/">
-<meta property="og:image" content="https://kyotachau-ops.github.io/web-mau/gym-tphcm/assets/chia-se-3d.png">
+<meta property="og:image" content="https://kyotachau-ops.github.io/web-mau/gym-tphcm/assets/chia-se-thanh-pho.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="vi_VN"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#14222e">
+<meta name="theme-color" content="#0a1030">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='14' width='32' height='4' fill='%23748089'/%3E%3Crect x='7' y='3' width='7' height='26' rx='2' fill='%23d1232f'/%3E%3Crect x='16' y='7' width='6' height='18' rx='2' fill='%231450b8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
-<body class="intro" data-nen="nang">
+<body data-buoc="mo">
 <canvas id="c" aria-hidden="true"></canvas>
-
+<div class="mo-duoi" aria-hidden="true"></div>
 <header>
-  <a class="brand" href="./" aria-label="Đi Lần Đầu, về đầu trang">Đi Lần Đầu</a>
-  <button type="button" class="pill sau" data-mo="loc"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/></svg><span id="t-kv">Cả thành phố</span></button>
-  <button type="button" class="pill" data-mo="menu" aria-label="Mở mục lục"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <a class="brand" href="./">Đi Lần Đầu</a>
+  <button type="button" class="tron" id="lai" hidden>Làm lại</button>
+  <button type="button" class="tron" data-mo="menu">Mục lục</button>
 </header>
-
-<main id="m">
-  <section class="info">
-    <div id="ghim" class="ghim" hidden><span id="g-ten"></span><b id="g-tien"></b><button type="button" id="g-bo" aria-label="Bỏ so sánh">Bỏ</button></div>
-    <h1 id="ten">Thẻ gym 24 tháng</h1>
-    <p id="nhan">Đã đưa trước</p>
-    <p id="tien" aria-hidden="true">0đ</p>
-    <button type="button" id="luuy" class="luuy" data-mo="luuy" hidden>Giá có lưu ý</button>
-    <p class="cau" id="cau">Tập 8 tháng thì phòng tạm dừng.</p>
-  </section>
-  <div id="san" class="san">
-    <button type="button" class="qua sau" id="truoc" aria-label="Phòng trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button type="button" class="qua sau" id="tiep" aria-label="Phòng tiếp theo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
-  <section class="duoi">
-    <button type="button" id="vao" class="to">Còn chỗ nhẹ hơn không?</button>
-    <div class="hang sau"><div id="goi" class="goi" role="group" aria-label="Chọn gói"></div><button type="button" id="so" class="so">Để so</button></div>
-    <div id="dock" class="dock sau" role="group" aria-label="Bấm để xem thêm"></div>
-    <div class="vach sau" id="vach" aria-hidden="true"></div>
-  </section>
-</main>
-<p id="doc" class="an" role="status"></p>
-
+<p id="ke" class="ke" aria-live="polite"></p>
+<div id="nhan" class="nhan"></div>
+<main id="bang" class="bang"></main>
 <dialog id="d" aria-labelledby="d-h"><div class="nam" aria-hidden="true"></div><div class="dh"><h2 id="d-h"></h2><button type="button" class="x" id="d-x" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="d-nd"></div></dialog>
-<noscript><p style="position:fixed;inset:auto 0 0;padding:20px;background:#fff">Máy anh chị đang tắt JavaScript nên trang chưa chạy được.</p></noscript>
-<script src="data.js"></script><script type="module" src="app.js"></script>
+<p class="osm">Bản đồ © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+<noscript><p style="position:fixed;inset:auto 0 0;padding:20px;background:#fff">Trang cần JavaScript để chạy.</p></noscript>
+<script src="data.js"></script><script src="map/vi-tri.js"></script><script type="module" src="app.js"></script>
 </body></html>

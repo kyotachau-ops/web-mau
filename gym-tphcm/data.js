@@ -10,7 +10,7 @@ const GYMS = [
   hop:"Người muốn trả từng tháng và tự tập", khonghop:"Người cần PT của phòng kèm từ đầu",
   cn:[
   ["An Dương Vương","395 An Dương Vương","Quận 6",0,24],["Mã Lò","189B Mã Lò","Bình Tân",5,24],
-  ["Phạm Hùng","C3/3 Phạm Hùng, đối diện số 351","Bình Chánh",0,24,{w:1}],["Bình Đông","599 Bình Đông","Quận 8",5,24,{n:"dự kiến mở 28/12/2026"}],
+  ["Phạm Hùng","C3/3 Phạm Hùng, đối diện số 351","Bình Chánh",0,24,{w:1}],["Bình Đông","599 Bình Đông","Quận 8",5,24,{n:"dự kiến mở 28/12/2026",mo:"2026-12-28"}],
   ["Tân Quy","69 đường 25, gần Nguyễn Thị Thập","Quận 7",0,24,{w:1}],["976 Huỳnh Tấn Phát","976 Huỳnh Tấn Phát","Quận 7",0,24,{w:1}],["298 Huỳnh Tấn Phát","298 Huỳnh Tấn Phát, lối vào cạnh ngân hàng MB","Quận 7",5,22.5],["Lê Văn Lương","143 Lê Văn Lương","Nhà Bè",5,24],
   ["Cư xá Lữ Gia","15 đường số 2, cư xá Lữ Gia","Quận 11",5,22.5,{w:1}],["Đồng Nai","58 Đồng Nai","Quận 10",0,24,{w:1}],["Nguyễn Thị Nhỏ","147 Nguyễn Thị Nhỏ","Quận 5",5,24],
   ["Đông Hồ","45B Đông Hồ","Tân Bình",5,22.5],["Thái Thị Nhạn","1 Thái Thị Nhạn","Tân Bình",0,24,{w:1}],["Kênh Tân Hóa","58 Kênh Tân Hóa","Tân Phú",5,22.5,{w:1}],["Nguyễn Quý Anh","86 Nguyễn Quý Anh","Tân Phú",0,24],
