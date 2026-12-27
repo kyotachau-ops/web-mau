@@ -28,10 +28,11 @@ export function tong(loai,c,g,sl,ct){
 // So hai chỗ cùng loại. Trả về chỗ rẻ hơn và chênh lệch, hoặc null khi thiếu giá.
 export function chenh(a,b){if(a==null||b==null)return null;return a===b?{re:-1,lech:0}:{re:a<b?0:1,lech:Math.abs(a-b)}}
 const co=(c,gia)=>c.g!=null&&gia[c.g].gia!=null; // có bản ghi giá mà chưa có số thì vẫn là chưa có giá
-export function loc(ds,gia,{o,coGia,nhan,q,vt,xep}={}){
+export function loc(ds,gia,{o,coGia,nhan,q,vt,xep,diem}={}){
   const k=kd(q);let r=ds.filter(c=>(!coGia||co(c,gia))&&(!nhan||c.nhan===nhan)&&(!o||c.q===o)&&(!k||khop(c,k)));
   const p=c=>co(c,gia)?gia[c.g].gia:Infinity,d=c=>vt?xa(c,vt):0;
   if(xep==="re")r=[...r].sort((a,b)=>p(a)-p(b)||d(a)-d(b)||a.t.localeCompare(b.t,"vi"));
+  else if(xep==="diem"){const s=new Map(r.map(c=>[c,diemChung(diem(c.id))??-1]));r=[...r].sort((a,b)=>s.get(b)-s.get(a)||d(a)-d(b)||p(a)-p(b))}
   else if(!vt){const n={},t=new Map(r.map(c=>{const k=c.nhom||c.t;return[c,n[k]=(n[k]??-1)+1]}));r=[...r].sort((a,b)=>co(b,gia)-co(a,gia)||t.get(a)-t.get(b))} // mỗi chuỗi một chi nhánh trước, cho dễ so
   else r=[...r].sort((a,b)=>d(a)-d(b));
   return r;
@@ -66,4 +67,10 @@ export const chiDuong=c=>"https://www.google.com/maps/dir/?api=1&destination="+e
 export const xemGoogle=c=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(noi(c));
 // Chỗ đáng đi lại lên trước, chưa chấm đứng giữa "cũng được" và "thôi khỏi", cùng điểm thì mới đi lên trước
 export const xepDiem=(ds,diem)=>ds.map((c,i)=>[c,diem(c.id)||1.5,i]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).map(x=>x[0]);
+// Điểm chung t=[thôi khỏi, cũng được, đi lại liền]. Dưới 5 người thì chưa xếp hạng.
+// Cộng sẵn 5 phiếu ở mức giữa, để chỗ 5 người khen không vượt chỗ 95 trên 100 người khen.
+export const DU=5;
+export const soCham=t=>t?t[0]+t[1]+t[2]:0;
+export const diemChung=t=>soCham(t)<DU?null:(t[2]+t[1]/2+DU/2)/(soCham(t)+DU);
+export const diLai=t=>Math.round(t[2]/soCham(t)*100);
 export function docDen(buf,khung,MA){const v=new DataView(buf),n=buf.byteLength/6,o=[],dem={};for(let i=0;i<n;i++){const l=MA[v.getUint8(i*6+4)];dem[l]=(dem[l]??-1)+1;o.push({l,i:dem[l],co:v.getUint8(i*6+5),x:khung[0]+v.getUint16(i*6,true)/65535*(khung[2]-khung[0]),y:khung[1]+v.getUint16(i*6+2,true)/65535*(khung[3]-khung[1])})}return o}

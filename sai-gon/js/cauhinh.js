@@ -2,6 +2,8 @@
 export const CAUHINH={
   trangFacebook:"",   // tên trang, ví dụ "dilandau". Có thì hiện nút Góp giá và Đây là chỗ của tôi.
   demNguoiXem:"",     // mã GoatCounter, ví dụ "dilandau". Trống thì không đếm gì.
+  mayChu:"https://di-lan-dau.dilandau.workers.dev",          // địa chỉ máy chủ gom điểm trên Cloudflare, không có / ở cuối. Trống thì điểm chỉ nằm trên máy.
+  turnstile:"0x4AAAAAAHEQF_UXz36mwkjy",       // mã công khai của Turnstile
   tenMien:"https://kyotachau-ops.github.io/web-mau/sai-gon/",
 };
 // dv: đơn vị so sánh của từng loại. Mỗi loại chỉ có MỘT đơn vị để hai chỗ bất kỳ luôn so được với nhau.
