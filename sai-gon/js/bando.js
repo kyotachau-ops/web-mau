@@ -48,14 +48,16 @@ export function taoBanDo(el,{chamCho,sanSang,dongMay}){
   m.on("error",e=>{if(/webgl/i.test(e.error?.message||""))dongMay?.()});
   const dung=()=>{if(troi){cancelAnimationFrame(troi);troi=null}};
   ["mousedown","touchstart","wheel"].forEach(t=>m.on(t,dung));
-  m.on("click",e=>{const p=e.point,r=22,f=m.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:["den","gia","dicham"]});if(!f.length)return;
-    const ga=f.map(a=>{const q=m.project(a.geometry.coordinates);return[Math.hypot(q.x-p.x,q.y-p.y)-(a.properties.co?6:0),a]}).sort((a,b)=>a[0]-b[0])[0][1];chamCho(ga.properties)});
+  const bam=p=>{const r=22,f=m.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:["den","gia","dicham"]});if(!f.length)return;
+    const ga=f.map(a=>{const q=m.project(a.geometry.coordinates);return[Math.hypot(q.x-p.x,q.y-p.y)-(a.properties.co?6:0),a]}).sort((a,b)=>a[0]-b[0])[0][1];chamCho(ga.properties)};m.on("click",e=>bam(e.point));
   m.on("mousemove",e=>{m.getCanvas().style.cursor=m.queryRenderedFeatures(e.point,{layers:["den","gia"]}).length?"pointer":""});
   const api={m,
     le(v){le={...le,...v}},
     den(ds){diem=ds;m.getSource("den").setData(FC(ds.map(d=>D(d.x,d.y,d))))},
+    cham(x,y){const r=m.getCanvas().getBoundingClientRect();bam({x:x-r.x,y:y-r.y})},
+    hon(ds,nhan){m.getSource("loai").setData(FC(ds.map((c,i)=>D(c.x,c.y,{id:c.id,t:c.t,l:c.l,s:i%7,p:nhan(c)}))));m.setLayoutProperty("ten","visibility","none")}, // vé đủ loại cho trang chủ
     // Tắt đèn các loại khác, chỉ để sáng loại đang xem
-    loai(l,ds,nhanGia){loai=l;const f=l?["==",["get","l"],l]:null;m.setFilter("den",f);m.setFilter("dentoa",f);
+    loai(l,ds,nhanGia){loai=l;m.setLayoutProperty("ten","visibility","visible");const f=l?["==",["get","l"],l]:null;m.setFilter("den",f);m.setFilter("dentoa",f);
       m.getSource("loai").setData(FC(l?ds.map(c=>D(c.x,c.y,{id:c.id,t:c.t,l,s:nhanGia(c)?c._s||0:1e9,...(nhanGia(c)?{p:nhanGia(c)}:{})})):[]));
       m.setPaintProperty("dentoa","circle-opacity",l?["case",["==",["get","co"],1],.95,.4]:["case",["==",["get","co"],1],.6,.3])},
     chi(ids){const f=ids?["in",["get","id"],["literal",ids]]:null;m.setFilter("ten",f);m.setFilter("gia",f?["all",["has","p"],f]:["has","p"])},

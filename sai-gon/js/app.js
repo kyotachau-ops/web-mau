@@ -1,7 +1,8 @@
-import {CAUHINH,LOAI,THU_TU,MA,LAN_DAU} from "./cauhinh.js";
+import {CAUHINH,LOAI,THU_TU,MA,LAN_DAU,CAP} from "./cauhinh.js";
 import * as L from "./logic.js";
 import * as K from "./kho.js";
-import {HINH,NUT} from "./hinh.js";
+import {HINH,NUT,LOGO,TAB} from "./hinh.js";
+import * as NHA from "./nha.js";
 const $=(s,g=document)=>g.querySelector(s),$$=(s,g=document)=>[...g.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tam=$("#tam"),dau=$("#dau"),rong=matchMedia("(min-width:900px)");
@@ -25,20 +26,32 @@ function anh(c,to=true){
   if(c.yt)return `<figure class="anhlon"><img class="k${c.yt[2]}" ${c.yt[3]!=null?`style="transform-origin:50% ${+c.yt[3]}%"`:""} src="https://i.ytimg.com/vi/${c.yt[0]}/hq${c.yt[1]}.jpg" alt="Bên trong ${esc(c.t)}" decoding="async">${to?`<a href="https://www.youtube.com/watch?v=${c.yt[0]}" target="_blank" rel="noopener">Ảnh: kênh ${esc(c.nhom||"")} trên YouTube</a>`:""}</figure>`;
   const a=S.anh?.[c.id];if(a)return `<figure class="anhlon"><img src="anh/${esc(a.f)}" alt="${esc(c.t)}" decoding="async">${to?`<a href="${esc(an(a.trang))}" target="_blank" rel="noopener">Ảnh: ${esc(a.au)}, ${a.nam}, ${esc(a.lic)}</a>`:""}</figure>`;
   return ""}
-let hen;function bao(t,nut,viec){const b=$("#bao");b.innerHTML=esc(t)+(nut?`<button>${esc(nut)}</button>`:"");if(nut)b.lastChild.onclick=()=>{b.className="";viec()};b.className="hien";clearTimeout(hen);hen=setTimeout(()=>b.className="",nut?6000:2800)}
-function dauTrang(t,phu,lui="#/"){dau.innerHTML=t?`<a class="tron" href="${lui}" aria-label="Quay lại" data-lui>${NUT.lui}</a><h1>${esc(t)}${phu?`<small>${esc(phu)}</small>`:""}</h1>${nutDau()}`:`<a class="hieu" href="#/">Đi Lần Đầu</a>${nutDau()}`}
-const nutDau=()=>`<a class="tron" href="#/tim" aria-label="Tìm tên chỗ hoặc đường">${NUT.tim}</a><a class="tron${K.toi.di.length?" sang":""}" href="#/toi" aria-label="Của tôi, đã bật ${K.toi.di.length} đèn">${NUT.den}${K.toi.di.length||""}</a>`;
-function tamHien(html,kieu=""){tam.className=kieu;tam.innerHTML=html;tam.scrollTop=0}
-const chan=()=>{if(rong.matches)return 0;const h=tam.getBoundingClientRect();return Math.max(0,Math.min(innerHeight*.72,innerHeight-h.top-(tam.classList.contains("nen")?70:0)))};
-const mapLam=f=>{if(S.map){S.map.le({top:rong.matches?30:66,bottom:chan()+10,left:0,right:0});f(S.map)}else S.cho=f};
+let hen;function bao(t,nut,viec,lau){const b=$("#bao");b.innerHTML=esc(t)+(nut?`<button>${esc(nut)}</button>`:"");if(nut)b.lastChild.onclick=()=>{b.className="";viec()};b.className="hien";clearTimeout(hen);hen=setTimeout(()=>b.className="",lau||(nut?6000:2800))}
+// Điện thoại: tên màn hình nằm trên đầu. Máy tính: đầu trang là thanh menu, tên màn hình nằm trong khung bên trái.
+const MENU=[["","Khám phá",TAB.nha,"Trang chủ"],["so","So sánh",TAB.so],["chon","Chọn giúp tôi",TAB.chon,"Chọn giúp"],["toi","Của tôi",NUT.den]];
+const nutDen=()=>`<a class="tron${K.toi.di.length?" sang":""}" data-den href="#/toi" aria-label="Của tôi, đã bật ${K.toi.di.length} đèn">${NUT.den}${K.toi.di.length||""}</a>`;
+const nutTim=`<a class="tron" href="#/tim" aria-label="Tìm tên chỗ hoặc đường">${NUT.tim}</a>`,hieu=`<a class="hieu" href="#/">${LOGO}<span>Đi Lần Đầu</span></a>`;
+const daCai=()=>matchMedia("(display-mode:standalone)").matches||navigator.standalone;
+const dang=k=>S.dang===k?' aria-current="page"':"";
+function dauTrang(t,phu,lui="#/"){S.td=t?`<div class="tieude"><a class="tron" href="${lui}" aria-label="Quay lại" data-lui>${NUT.lui}</a><h1>${esc(t)}${phu?`<small>${esc(phu)}</small>`:""}</h1></div>`:"";
+  dau.innerHTML=rong.matches?`${hieu}<nav aria-label="Menu chính">${MENU.map(([k,a])=>`<a href="#/${k}"${dang(k)}>${a}</a>`).join("")}</nav>${nutTim}${nutDen()}${daCai()?"":`<button class="nut chinh" data-cai>Cài app</button>`}`:t?S.td+nutTim+nutDen():hieu+nutTim+(daCai()?"":`<button class="tron" data-cai>Cài app</button>`);
+  $("#tab").innerHTML=MENU.map(([k,a,h,b])=>`<a href="#/${k}"${dang(k)}>${h}${b||a}</a>`).join("")}
+function tamHien(html,kieu=""){tam.onclick=null;tam.className=kieu;tam.innerHTML=(rong.matches&&S.td||"")+html;tam.scrollTop=0}
+const chan=()=>{if(S.dang==="")return innerHeight*(rong.matches?.05:.5);if(rong.matches)return 0;const h=tam.getBoundingClientRect();return Math.max(0,Math.min(innerHeight*.72,innerHeight-h.top))};
+const mapLam=f=>{if(S.map){S.map.le({top:rong.matches?30:66,bottom:chan()+10,left:S.dang===""&&rong.matches?innerWidth*.42:0,right:0});f(S.map)}else S.cho=f};
 const veDen=()=>{if(!S.map)return;S.map.di(S.daDi||[])};
 async function napDaDi(){S.daDi=(await Promise.all(K.toi.di.map(x=>K.cho(x.id).catch(()=>null)))).filter(Boolean);veDen()}
 // ---- màn hình
 const M={};
-M[""]=async()=>{const t=await K.tt();dauTrang();
-  tamHien(`<section class="nha"><h1>Hôm nay đi đâu?</h1><div class="luoi">${THU_TU.map(l=>{const a=t.loai[l];return `<a class="o" style="--m:${LOAI[l].mau}" href="#/${l}">${HINH[l]}<b>${LOAI[l].ten}</b><span>${a.tu===0?"có miễn phí":"từ "+L.gon(a.tu)}</span></a>`}).join("")}</div>
-  <a class="nut chinh" href="#/chon">Chọn giúp tôi</a><p class="nho">Mỗi đốm sáng là một chỗ có thật. <a href="#/nguon">Giá lấy từ đâu?</a></p></section>`,"nen");
-  mapLam(m=>{m.loai(null);m.chon(null);m.bay({center:[106.7062,10.777],zoom:rong.matches?14.9:14.5,pitch:74,bearing:-52},S.lan?1500:0);setTimeout(()=>{if(S.dang==="")m.troi()},S.lan?1700:300)})};
+M[""]=async()=>{const t=await K.tt(),lan=S.lan,cu=S.cuonNha;dauTrang();const cg=Object.values(t.loai).reduce((a,b)=>a+b.coGia,0);
+  tamHien(NHA.html(t,cg),"tn");NHA.song(tam,S,{cai}).then(()=>{if(cu&&S.lan===lan)tam.scrollTop=cu});
+  mapLam(m=>{m.loai(null);m.chon(null);m.bay({center:[106.7035,10.7765],zoom:rong.matches?14.7:14.3,pitch:70,bearing:-52},S.lan>1?1500:0);
+    setTimeout(()=>{if(S.lan===lan&&tam.scrollTop<innerHeight*.7)m.troi()},S.lan>1?1700:300);
+    Promise.all(["phim","choi","an"].map(K.nap)).then(js=>{if(S.lan===lan)m.hon(js.flatMap(j=>j.cho.filter(giaCo)),c=>p1(c)===0?"0đ":L.gon(p1(c)))}).catch(()=>{})})};
+// Trang chủ cuộn qua khỏi bản đồ thì cho bản đồ nghỉ, đỡ hao pin
+tam.addEventListener("scroll",()=>{if(S.dang!=="")return;const y=tam.scrollTop,xa=y>innerHeight*.9;dau.classList.toggle("dacdau",y>40);S.cuonNha=y;if(xa!==S.nghi){S.nghi=xa;xa?S.map?.dung():S.map?.troi()}},{passive:true});
+let hoiCai;addEventListener("beforeinstallprompt",e=>{e.preventDefault();hoiCai=e});
+function cai(){if(hoiCai){hoiCai.prompt();hoiCai=null;return}bao(/iphone|ipad/i.test(navigator.userAgent)?"Bấm nút Chia sẻ của Safari, rồi chọn Thêm vào MH chính":rong.matches?"Mở trang này trên điện thoại, vào menu trình duyệt, chọn Thêm vào màn hình chính":"Mở menu của trình duyệt, chọn Thêm vào màn hình chính",null,null,6000)}
 async function manLoai(l){const j=await K.nap(l),o=S.loc[l]||(S.loc[l]={coGia:true}),cf=LOAI[l];
   const nh=[...new Set(j.cho.map(c=>c.nhan).filter(Boolean))],dem={};j.cho.forEach(c=>{if(c.nhan)dem[c.nhan]=(dem[c.nhan]||0)+(o.coGia?!!giaCo(c):1)});nh.sort((a,b)=>dem[b]-dem[a]);
   const coGia=j.cho.filter(c=>giaCo(c)).length;
@@ -81,7 +94,9 @@ const soIc=`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="n" d="M9 4H
 const muaGym=t=>{const d={};t.mua.forEach(m=>d[m]=(d[m]||0)+1);return Object.entries(d).sort((a,b)=>b[0]-a[0]).map(([m,n])=>`${n>1?n+" lần ":""}gói ${m} tháng`).join(" và ")+(t.thang>S.sl.gym?`, tập được ${t.thang} tháng`:"")};
 const fb=t=>`https://m.me/${encodeURIComponent(CAUHINH.trangFacebook)}?text=${encodeURIComponent(t)}`;
 // ---- so sánh
-M.so=async(a,b)=>{let A=a&&await K.cho(a),B=b&&await K.cho(b);if(!A)return khongCo();const l=A.l,j=K.co(l),cf=LOAI[l];if(B&&B.l!==l)B=null;
+M.so=async(a,b)=>{if(!a){dauTrang("So sánh","","#/");const lan=S.lan,ds=(await Promise.all(CAP.map(c=>NHA.capSo(c,1,S.ct).catch(()=>null)))).filter(Boolean);if(S.lan!==lan)return;
+    tamHien(`<div class="ct">${ds.length?`<h2 class="to">Thử so hai chỗ này</h2><div class="capds">${ds.map(({A,B,ta,tb})=>`<a class="cap" style="--m:${LOAI[A.l].mau}" href="#/so/${A.id}/${B.id}">${[[A,ta],[B,tb]].map(([c,t])=>`<span><b>${esc(c.t)}</b><i class="so">${L.gon(t)}</i></span>`).join("")}</a>`).join("")}</div>`:""}<h2 class="to">Hoặc tự chọn</h2><div class="luoi">${THU_TU.map(k=>`<a class="o" style="--m:${LOAI[k].mau}" href="#/${k}">${HINH[k]}<b>${LOAI[k].ten}</b><span>mở danh sách</span></a>`).join("")}</div></div>`,"dac");mapLam(m=>{m.loai(null);m.chon(null)});return}
+  let A=a&&await K.cho(a),B=b&&await K.cho(b);if(!A)return khongCo();const l=A.l,j=K.co(l),cf=LOAI[l];if(B&&B.l!==l)B=null;
   if(!B){dauTrang("So với chỗ nào?",A.t,"#/cho/"+A.id);const u=L.loc(j.cho,j.gia,{coGia:true,vt:A,xep:null}).filter(c=>c.id!==A.id&&(c.nhom||c.t)!==(A.nhom||A.t)),seen=new Set(),ds=u.filter(c=>{const k=c.nhom||c.t;if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);
     tamHien(`<div class="ds">${ds.map(c=>`<div>${ve(c).replace(`#/cho/${c.id}`,`#/so/${A.id}/${c.id}`)}</div>`).join("")}</div>`,"dac");mapLam(m=>{m.loai(l,j.cho,x=>giaCo(x)?L.gon(p1(x)):"");m.chon(A);m.toi(A,{zoom:14})});return}
   K.ssDat([A.id,B.id]);dauTrang("So sánh",cf.ten,"#/"+l);
@@ -89,12 +104,12 @@ M.so=async(a,b)=>{let A=a&&await K.cho(a),B=b&&await K.cho(b);if(!A)return khong
     // Học tiếng so theo giá mỗi giờ, vì số giờ mỗi khóa khác nhau
     const x=l==="hoc"?[ga?.gia??null,gb?.gia??null]:[ta,tb],k=L.chenh(...x),dv=l==="gym"?`khi tập ${sl} tháng`:l==="hoc"?"mỗi giờ học":`cho ${sl} ${cf.nguoi}${ga?.gia2!=null||gb?.gia2!=null?(ct?", cuối tuần":", ngày thường"):""}`;
     const coAnh=anh(A)||anh(B),cot=(c,g,t,i)=>`<section class="cot${k?.re===i?" thang":""}" style="--m:${LOAI[l].mau}">${k?.re===i?`<span class="nhanre">${kho?"Có thể rẻ hơn":"Rẻ hơn"}</span>`:""}${anh(c,false)||(coAnh?`<div class="anhlon khong">${HINH[l]}</div>`:"")}<a class="t" href="#/cho/${c.id}">${esc(c.t)}<small>${esc(c.q)}</small></a><div class="p">${x[i]==null?`<span class="so dai">Chưa có giá</span>`:`${g.tu?"<small>từ</small>":""}${so(x[i])}<small>${l==="hoc"?"mỗi giờ":l==="gym"?`${sl} tháng`:`${sl} ${cf.nguoi}`}</small>`}</div></section>`;
-    const hang=(t,u,v,r)=>u==null&&v==null?"":`<div><dd class="${r===0?"x":""}">${u??"chưa rõ"}</dd><dt>${t}</dt><dd class="${r===1?"x":""}">${v??"chưa rõ"}</dd></div>`,T=g=>g?.gia!=null?L.tien(L.donGia(g,false)):null,T2=g=>g?.gia2!=null?L.tien(g.gia2):null;
+    const hang=(t,u,v,r)=>u==null&&v==null?"":`<div><dd class="${r===0?"x":""}">${u??"chưa rõ"}</dd><dt>${t}</dt><dd class="${r===1?"x":""}">${v??"chưa rõ"}</dd></div>`,T=g=>g?.gia!=null?L.tien(L.donGia(g,false)):null,T2=g=>g?.gia2!=null?L.tien(g.gia2):g?.gia!=null&&!L.thieuCT(l,g)&&(ga?.gia2!=null||gb?.gia2!=null)?"như ngày thường":null;
     const da=S.vt?L.xa(A,S.vt):null,db=S.vt?L.xa(B,S.vt):null;
     tamHien(`<div class="ct"><div class="kq">${k?k.re<0?`<p class="so">Bằng giá nhau</p>`:`<p class="so">${esc((k.re?B:A).t)} ${kho?"có thể rẻ hơn":"rẻ hơn"} <i>${L.tien(k.lech)}</i></p><p>${dv}</p>`:`<p class="so">Chưa so được giá</p><p>Một trong hai chỗ chưa có giá có nguồn.</p>`}</div>
     <div class="doi2">${cot(A,ga,ta,0)}${cot(B,gb,tb,1)}<a class="doicho nho" style="text-align:center;padding-top:12px" href="#/so/${B.id}">Đổi chỗ này</a><a class="doicho nho" style="text-align:center;padding-top:12px" href="#/so/${A.id}">Đổi chỗ này</a></div>
     ${l!=="hoc"?`<div class="mang"><div class="d"><div class="dem"><button data-sl="-1" aria-label="Bớt" ${sl<=1?"disabled":""}>−</button><output>${sl} ${cf.nguoi}</output><button data-sl="1" aria-label="Thêm" ${sl>=(l==="gym"?24:20)?"disabled":""}>+</button></div>${ga?.gia2!=null||gb?.gia2!=null?`<div class="doi"><button data-ct="0" aria-pressed="${!ct}">Ngày thường</button><button data-ct="1" aria-pressed="${ct}" ${L.thieuCT(l,ga)||L.thieuCT(l,gb)?"disabled":""}>Cuối tuần</button></div>`:""}</div>${thieu?`<p class="nho">${esc((L.thieuCT(l,ga)?A:B).t)} chưa công bố giá cuối tuần, nên so bằng giá ngày thường.</p>`:""}</div>`:""}
-    <dl class="bang">${hang(l==="gym"?"tháng đầu":"ngày thường",T(ga),T(gb),l==="hoc"?null:L.chenh(ga?.gia,gb?.gia)?.re)}${l==="gym"||l==="hoc"?"":hang(l==="an"?"tối, cuối tuần":"cuối tuần",T2(ga),T2(gb),L.chenh(ga?.gia2,gb?.gia2)?.re)}${l==="hoc"?hang("cả khóa",ga?L.tien(ga.tong):null,gb?L.tien(gb.tong):null)+hang("số giờ",ga?.gio,gb?.gio):""}${da!=null?hang("cách bạn",L.km(da),L.km(db),da<db?0:1):""}${hang("mở cửa",A.mo&&esc(A.mo),B.mo&&esc(B.mo))}${hang("nguồn giá",ga&&(ga.tin==="chinh"?"trang chính thức":ga.tin==="cong"?"nơi công cộng":"bên thứ ba"),gb&&(gb.tin==="chinh"?"trang chính thức":gb.tin==="cong"?"nơi công cộng":"bên thứ ba"))}</dl>
+    <dl class="bang">${hang(l==="gym"?"tháng đầu":"ngày thường",T(ga),T(gb),l==="hoc"?null:L.chenh(ga?.gia,gb?.gia)?.re)}${l==="gym"||l==="hoc"?"":hang(l==="an"?"tối, cuối tuần":"cuối tuần",T2(ga),T2(gb),L.thieuCT(l,ga)||L.thieuCT(l,gb)||ga?.gia2==null&&gb?.gia2==null?null:L.chenh(ga?.gia2??ga?.gia,gb?.gia2??gb?.gia)?.re)}${l==="hoc"?hang("cả khóa",ga?L.tien(ga.tong):null,gb?L.tien(gb.tong):null)+hang("số giờ",ga?.gio,gb?.gio):""}${da!=null?hang("cách bạn",L.km(da),L.km(db),da<db?0:1):""}${hang("mở cửa",A.mo&&esc(A.mo),B.mo&&esc(B.mo))}${hang("nguồn giá",ga&&(ga.tin==="chinh"?"trang chính thức":ga.tin==="cong"?"nơi công cộng":"bên thứ ba"),gb&&(gb.tin==="chinh"?"trang chính thức":gb.tin==="cong"?"nơi công cộng":"bên thứ ba"))}</dl>
     ${ga?.tu||gb?.tu?`<p class="nho">Có chữ "từ" nghĩa là mới biết mức thấp nhất, lúc bạn đi có thể cao hơn.</p>`:""}
     ${l==="gym"?`<p class="nho"><a href="../gym-tphcm/">So kỹ hơn riêng về phòng gym</a></p>`:""}
     <div class="hang2 dinh"><button class="nut" data-guiso="${A.id}/${B.id}">Gửi bạn</button><a class="nut chinh" href="#/cho/${(k?.re===1?B:A).id}">Xem ${k&&k.re>=0?"chỗ rẻ hơn":"chi tiết"}</a></div></div>`,"dac day")};
@@ -141,7 +156,7 @@ M.nguon=async()=>{const t=await K.tt();dauTrang("Giá lấy từ đâu?","","#/"
   ${CAUHINH.trangFacebook?`<a class="nut chinh" href="${fb("Tôi là chủ một chỗ trên bản đồ: ")}" target="_blank" rel="noopener">Đây là chỗ của tôi</a>`:""}<button class="nut" data-offline>Tải bản đồ để dùng khi mất mạng (17 MB)</button></div>`,"dac day")};
 function khongCo(){dauTrang("Không thấy chỗ này","","#/");tamHien(`<div class="trong"><p>Đường dẫn này cũ hoặc bị thiếu chữ.</p><a class="nut chinh" href="#/">Về trang đầu</a></div>`,"dac")}
 // ---- điều hướng
-async function di(){const p=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split("/"),k=p[0];S.dang=k;const lan=++S.lan;S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();
+async function di(){const p=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split("/"),k=p[0];S.dang=k;const lan=++S.lan;document.body.className=(k===""?"trangnha ":"")+(["","toi","chon"].includes(k)&&!p[1]||k==="so"&&!p[1]?"cotab":"");dau.classList.toggle("dacdau",k!=="");S.nghi=false;S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();
   const cham=setTimeout(()=>{if(S.lan===lan)tamHien(`<div class="trong" role="status"><p>Đang mở…</p></div>`,"dac")},500);
   try{const f=LOAI[k]?()=>manLoai(k):M[k]?()=>M[k](...p.slice(1)):khongCo;await f();clearTimeout(cham);if(S.lan!==lan)return;if(lan>1&&k!=="tim")tam.focus({preventScroll:true})}
   catch(e){clearTimeout(cham);if(S.lan!==lan)return;console.warn(e);dauTrang("Mất kết nối","","#/");tamHien(`<div class="trong"><p>Chưa tải được dữ liệu. Kiểm tra mạng rồi thử lại.</p><button class="nut chinh" data-lai>Thử lại</button></div>`,"dac")}}
@@ -149,12 +164,12 @@ function viTri(xong){if(!navigator.geolocation)return bao("Máy này không cho 
 async function guiDi(t,x,h){const u=new URL(location.pathname+"#/"+h,location.href).href;try{if(navigator.share){await navigator.share({title:t,text:x,url:u});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(x+" "+u);bao("Đã chép đường dẫn, dán gửi bạn nhé")}catch{bao(u)}}
 async function xeVe(id){const c=await K.cho(id),da=K.co2("di",id);const v=$(".vl .cuong",tam);
   if(!da&&v&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const r=v.getBoundingClientRect(),m=v.cloneNode(true);m.classList.add("manh");Object.assign(m.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",background:LOAI[c.l].mau,color:"#0d1340",margin:0});document.body.append(m);setTimeout(()=>m.remove(),980);v.parentElement.classList.add("xe");await new Promise(x=>setTimeout(x,520))}
-  K.doi("di",id,{ngay:new Date().toLocaleDateString("sv")});await napDaDi();S.veLai?.();dau.lastElementChild.outerHTML=nutDau().match(/<a class="tron(?: sang)?" href="#\/toi".*$/)[0];
+  K.doi("di",id,{ngay:new Date().toLocaleDateString("sv")});await napDaDi();S.veLai?.();const nd=$("[data-den]");if(nd)nd.outerHTML=nutDen();
   if(da)bao("Đã tắt đèn ở đây");else{S.map?.nhip(c);bao(K.toi.di.length===1?"Ngọn đèn đầu tiên đã bật!":`Đèn thứ ${K.toi.di.length} đã bật`,"Xem bản đồ",()=>location.hash="#/toi")}}
 async function khoe(){ // ảnh dọc 1080 x 1350: bản đồ đèn và con số
   const m=S.map?.m,c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");x.fillStyle="#161a4f";x.fillRect(0,0,1080,1350);
   if(m){await new Promise(r=>{m.once("render",()=>{const s=m.getCanvas(),k=Math.max(1080/s.width,1350/s.height);x.drawImage(s,(1080-s.width*k)/2,0,s.width*k,s.height*k);r()});m.triggerRepaint()})}
-  const g=x.createLinearGradient(0,700,0,1350);g.addColorStop(0,"#161a4f00");g.addColorStop(.55,"#161a4ff2");x.fillStyle=g;x.fillRect(0,700,1080,650);await document.fonts.load("700 80px C");x.fillStyle="#ffc61a";x.font="700 270px C";const n=String(K.toi.di.length);x.fillText(n,70,1170);const w=x.measureText(n).width;x.fillStyle="#fff";x.font="700 74px C";x.fillText("ngọn đèn tôi đã bật",100+w,1090);x.fillText("ở Sài Gòn",100+w,1168);x.font="600 38px B";x.fillStyle="#bcc4f2";x.fillText("Đi Lần Đầu",72,1270);x.font="400 24px B";x.textAlign="right";x.fillText("Bản đồ © OpenStreetMap contributors",1010,1270);
+  const g=x.createLinearGradient(0,700,0,1350);g.addColorStop(0,"#161a4f00");g.addColorStop(.55,"#161a4ff2");x.fillStyle=g;x.fillRect(0,700,1080,650);await document.fonts.load("700 80px C");x.fillStyle="#ffc61a";x.font="700 270px C";const n=String(K.toi.di.length);x.fillText(n,70,1170);const w=x.measureText(n).width;x.fillStyle="#fff";x.font="700 74px C";x.fillText("ngọn đèn tôi đã bật",100+w,1090);x.fillText("ở Sài Gòn",100+w,1168);const lg=new Image;lg.src="anh/logo.svg";await lg.decode().catch(()=>{});if(lg.naturalWidth)x.drawImage(lg,66,1222,72,72);x.font="700 46px C";x.fillText("Đi Lần Đầu",152,1274);x.fillStyle="#bcc4f2";x.font="400 24px B";x.textAlign="right";x.fillText("Bản đồ © OpenStreetMap contributors",1010,1270);
   const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9)),f=new File([b],"ban-do-den.jpg",{type:"image/jpeg"});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text:"Bản đồ đèn của tôi ở Sài Gòn"});return}}catch(e){if(e.name==="AbortError")return}tai(b,"ban-do-den.jpg");bao("Đã tải ảnh về máy")}
 function tai(b,t){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=t;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 document.addEventListener("click",async e=>{const n=e.target.closest("button,[data-lui]");if(!n)return;const d=n.dataset,l=S.dang;
@@ -180,15 +195,16 @@ document.addEventListener("click",async e=>{const n=e.target.closest("button,[da
   else if("khoe" in d)khoe();
   else if("tai" in d)tai(new Blob([K.banSao()],{type:"application/json"}),"di-lan-dau.json");
   else if("xoa" in d){if(d.xoa==="1"){K.xoaHet();S.daDi=[];veDen();di();bao("Đã xóa hết")}else{n.dataset.xoa="1";n.textContent="Bấm lần nữa để xóa hẳn"}}
+  else if("cai" in d&&!tam.contains(n))cai();
   else if("offline" in d){if(!navigator.serviceWorker?.controller)return bao("Mở lại trang một lần nữa rồi thử nhé");n.disabled=true;n.textContent="Đang tải bản đồ";navigator.serviceWorker.controller.postMessage("tai-ban-do")}
 });
 document.addEventListener("change",async e=>{if("nap" in(e.target.dataset||{})&&e.target.files[0]){try{K.napBanSao(await e.target.files[0].text());await napDaDi();di();bao("Đã nạp lại")}catch{bao("Tệp này không phải bản sao của Đi Lần Đầu")}}});
 document.addEventListener("error",e=>{const i=e.target;if(i.tagName==="IMG"&&i.closest(".anhlon"))i.closest(".anhlon").remove()},true);
 addEventListener("hashchange",()=>{S.truoc=true;di()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&location.hash.length>2)location.hash="#/"});
-let rs;addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{S.map?.m.resize()},150)});rong.addEventListener("change",()=>{S.veLai?.()});
+let rs;addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{S.map?.m.resize()},150)});rong.addEventListener("change",()=>di());
 // ---- khởi động: giao diện trước, bản đồ sau
-fetch("anh/anh.json").then(r=>r.ok?r.json():{}).then(a=>{S.anh=a;if(S.dang==="cho"||S.dang==="so")S.veLai?.()}).catch(()=>{});
+S.hoiAnh=fetch("anh/anh.json").then(r=>r.ok?r.json():{}).then(a=>{S.anh=a;if(S.dang==="cho"||S.dang==="so")S.veLai?.()}).catch(()=>{});
 await di();
 (async()=>{try{const t=document.createElement("canvas");if(!(t.getContext("webgl2")))throw Error("không có webgl");
   const[{taoBanDo},b,t2]=await Promise.all([import("./bando.js"),K.den(),K.tt()]);

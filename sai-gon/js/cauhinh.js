@@ -25,3 +25,16 @@ export const LAN_DAU={
   gym:["Xin tập thử một buổi trước khi mua","Hỏi tổng tiền phải trả, gồm cả phí mở thẻ","Mang giày sạch, khăn và ổ khóa"],
   hoc:["Xin học thử hoặc kiểm tra đầu vào","Hỏi tổng số giờ và tiền giáo trình","Hỏi cách bảo lưu nếu phải nghỉ giữa khóa"],
 };
+// Các cặp mang ra so ở trang chủ. viec: đi sau con số, ví dụ "2 vé phim".
+export const CAP=[
+  {ten:"Xem phim",viec:"vé phim",sl:2,id:["p263d341","p7fcf721"]},
+  {ten:"Buffet",viec:"người ăn buffet",sl:2,id:["a8d8bc59","ab794d37"]},
+  {ten:"Ngắm cảnh",viec:"vé ngắm cảnh",sl:2,id:["v7447ffd","v38031bc"]},
+  {ten:"Tập gym",viec:"tháng tập gym",sl:1,id:["g9b1aab5","g430b878"]},
+];
+// Bộ sưu tập ở trang chủ, chỉ gồm chỗ đã có ảnh được phép dùng.
+export const BO=[
+  {ten:"Miễn phí",id:["v2bf0e11","v566a5d2","vd72b512","vdfa21d0","v2735344"]},
+  {ten:"Dưới 100.000đ",id:["v1772cc0","v2b98ad2","v1be564c","v56bc696","vb73d6ad"]},
+  {ten:"Chơi cả buổi",id:["v38031bc","vb31823c","v83bcaeb","v4c34b6a","v7447ffd"]},
+];
