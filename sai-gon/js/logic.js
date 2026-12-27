@@ -39,13 +39,13 @@ export function loc(ds,gia,{o,coGia,nhan,q,vt,xep}={}){
 export function khop(c,k){const s=c._k||(c._k=kd(c.t+" "+(c.d||"")+" "+c.q+" "+(c.nhan||"")));return k.split(" ").every(w=>s.includes(w))}
 export function tim(ds,q,n=30){const k=kd(q);if(k.length<2)return[];return ds.filter(c=>khop(c,k)).map(c=>{const t=kd(c.t);return[c,(t===k?0:t.startsWith(k)?1:t.includes(k)?2:3)+(c.g==null?.5:0)]}).sort((a,b)=>a[1]-b[1]).slice(0,n).map(a=>a[0])}
 // "Chọn giúp tôi": chỉ xét chỗ có giá, trong túi tiền. Mở vòng tìm dần tới khi có ít nhất 3 lựa chọn.
-export function chon(ds,gia,{vt,tran,ct}){
+export function chon(ds,gia,{vt,tran,ct,n=5}){
   const p=c=>donGia(gia[c.g],ct),u=ds.filter(c=>co(c,gia)&&!(ct&&thieuCT(c.l,gia[c.g]))&&(tran==null||p(c)<=tran));if(!u.length)return{ds:[],vong:null};
   let vong=null,r=u;if(vt)for(const v of[2,4,8,50]){r=u.filter(c=>xa(c,vt)<=v);vong=v;if(r.length>=3||v===50)break}
   const ps=r.map(p),lo=Math.min(...ps),hi=Math.max(...ps),D=vong||1;
   const diem=c=>(gia[c.g].tu?.15:0)+(hi>lo?(p(c)-lo)/(hi-lo):0)*1.1+(vt?xa(c,vt)/D:0);
   const s=[...r].sort((a,b)=>diem(a)-diem(b)||a.t.localeCompare(b.t,"vi")),out=[],ten=new Set();
-  for(const c of s){const n=c.nhom||c.t;if(ten.has(n))continue;ten.add(n);out.push(c);if(out.length===5)break}
+  for(const c of s){const t=c.nhom||c.t;if(ten.has(t))continue;ten.add(t);out.push(c);if(out.length===n)break}
   return{ds:out,vong,xet:r.length,re:lo};
 }
 export function viSao(c,g,{vt,ct,vong,xet,re},dem){
@@ -53,8 +53,11 @@ export function viSao(c,g,{vt,ct,vong,xet,re},dem){
   if(p===re&&g.tu&&xet>1)return `Giá khởi điểm thấp nhất trong ${xet} ${dem}${vong&&vong<50?` quanh ${vong} km`:""}${d!=null?`, cách ${km(d)}`:""}.`;
   if(p===re&&xet>1)return `${p===0?"Vào cửa tự do":"Rẻ nhất"} trong ${xet} ${dem} có giá${vong&&vong<50?` quanh ${vong} km`:""}${d!=null?`, cách ${km(d)}`:""}.`;
   if(d!=null)return `Cách ${km(d)}, hơn chỗ rẻ nhất ${tien(p-re)}.`;
-  return `Hợp giá nhất trong ${xet} ${dem} có giá.`;
+  return `Hơn chỗ rẻ nhất ${tien(p-re)}, trong ${xet} ${dem} có giá.`;
 }
+// Giá này rẻ hay đắt so với cả loại: "phi", "re", "dat" hoặc "" khi ở khoảng giữa
+export function mucGia(c,ds,gia,ct){const p=donGia(gia[c.g],ct);if(p==null)return"";if(p===0)return"phi";const v=ds.filter(x=>co(x,gia)).map(x=>donGia(gia[x.g],ct)).sort((a,b)=>a-b),n=v.length,giua=v[n>>1];if(n<4)return"";
+  return p<giua&&v.filter(x=>x<p).length/n<.25?"re":p>giua&&v.filter(x=>x>p).length/n<.15?"dat":""}
 // Ba nấc túi tiền lấy từ giá thật, bỏ nấc trùng
 export function nacTien(gia,ds,ct){const v=[...new Set(ds.filter(c=>co(c,gia)).map(c=>donGia(gia[c.g],ct)))].sort((a,b)=>a-b);if(v.length<3)return v.slice(0,-1);const t=[v[Math.floor((v.length-1)*.25)],v[Math.floor((v.length-1)*.6)]];return[...new Set(t)].filter(x=>x<v.at(-1))}
 export const soNgay=(ngay,nay=new Date())=>Math.floor((nay-new Date(ngay+"T00:00:00+07:00"))/864e5);
