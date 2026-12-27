@@ -12,7 +12,7 @@ body{font:400 16px/1.42 B,system-ui,sans-serif;color:var(--muc);background:linea
 button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}a{color:inherit}ul{list-style:none;padding:0}p{text-wrap:pretty}
 svg{width:24px;height:24px;fill:currentColor;display:block;flex:none}svg .n,svg .n2{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}svg[viewBox="0 0 24 24"] .n{stroke-width:2.4}svg .k{fill:var(--m)}svg .n2{stroke:var(--m)}
 h1,h2,.so{font-family:C,sans-serif;font-weight:700;line-height:1.02;letter-spacing:.012em;text-wrap:balance}
-:focus-visible{outline:3px solid #1f7ae0;outline-offset:3px;border-radius:4px}#tam:focus{outline:0}
+:focus-visible{outline:3px solid #1f7ae0;outline-offset:3px;border-radius:4px}#tam:focus{outline:0}#tam:not([class]){visibility:hidden}
 .nhay{position:fixed;top:-60px;left:12px;z-index:50;background:var(--vang);padding:10px 14px}.nhay:focus{top:12px}
 .an{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ban{position:fixed;inset:0;background:#5ab6ff;opacity:0;transition:opacity .8s}#ban.len{opacity:1}#ban canvas{position:absolute;outline:0}.maplibregl-canvas-container{position:absolute;inset:0;touch-action:none;cursor:grab}.maplibregl-control-container{display:none}.maplibregl-marker{position:absolute;top:0;left:0;will-change:transform}
@@ -165,3 +165,4 @@ footer{background:var(--muc);color:#fff;padding:44px 0 34px}footer .kh{display:g
  #tam.tao{top:72px;flex-direction:row}.san{border:0;border-right:4px solid var(--muc)}.san>svg{height:calc(100% - 90px)}.do{height:auto;flex:0 0 min(48vw,600px);padding-top:20px}.kieus{grid-template-columns:repeat(4,1fr)}.mons{flex-wrap:wrap}.gapsan{padding-top:26px}.gapdo{padding-inline:40px;gap:18px}.gapdo h2{font-size:44px}.kieus button{height:132px}.kieus svg{width:122px;height:134px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.hoikho details:last-of-type{border-bottom:var(--n) solid var(--muc);margin-bottom:22px}.hoikho summary{font-size:19px}

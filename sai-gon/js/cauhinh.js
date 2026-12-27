@@ -8,7 +8,7 @@ export const CAUHINH={
 };
 // dv: đơn vị so sánh của từng loại. Mỗi loại chỉ có MỘT đơn vị để hai chỗ bất kỳ luôn so được với nhau.
 export const LOAI={
-  an:  {ten:"Ăn uống",   mau:"#ff7a45",dv:"một người",      gon:"một người", dem:"quán",       nho:"Quán ăn, buffet",         nguoi:"người",gia:"Suất buffet người lớn, chưa thuế và nước"},
+  an:  {ten:"Ăn uống",   mau:"#ff7a45",dv:"một người",      gon:"một người", dem:"quán",       nho:"Quán ăn, buffet",tu:"buffet từ",co:"quán buffet có giá",        nguoi:"người",gia:"Suất buffet người lớn, chưa thuế và nước"},
   cafe:{ten:"Cà phê",    mau:"#f5b13d",dv:"một ly",         gon:"một ly",    dem:"quán",       nho:"Giá ly sữa đá nhỏ nhất",  nguoi:"ly",   gia:"Ly cà phê sữa đá cỡ nhỏ nhất"},
   phim:{ten:"Xem phim",  mau:"#ff5c8a",dv:"một vé",         gon:"một vé",    dem:"rạp",        nho:"Vé 2D người lớn",         nguoi:"vé",   gia:"Vé 2D người lớn, ghế thường"},
   choi:{ten:"Vui chơi",  mau:"#2fd0a8",dv:"một vé",         gon:"một vé",    dem:"chỗ",        nho:"Bảo tàng, công viên",     nguoi:"vé",   gia:"Vé vào cổng một người lớn"},

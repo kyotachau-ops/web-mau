@@ -37,8 +37,22 @@ export function loc(ds,gia,{o,coGia,nhan,q,vt,xep,diem}={}){
   else r=[...r].sort((a,b)=>d(a)-d(b));
   return r;
 }
-export function khop(c,k){const s=c._k||(c._k=kd(c.t+" "+(c.d||"")+" "+c.q+" "+(c.nhan||"")));return k.split(" ").every(w=>s.includes(w))}
-export function tim(ds,q,n=30){const k=kd(q);if(k.length<2)return[];return ds.filter(c=>khop(c,k)).map(c=>{const t=kd(c.t);return[c,(t===k?0:t.startsWith(k)?1:t.includes(k)?2:3)+(c.g==null?.5:0)]}).sort((a,b)=>a[1]-b[1]).slice(0,n).map(a=>a[0])}
+export function khop(c,k){const s=c._k||(c._k=kd(c.t+" "+(c.d||"")+" "+c.q+" "+(c.nhan||"")+(c.l==="an"&&c.g!=null?" buffet":"")));return k.split(" ").every(w=>s.includes(w))}
+// Tìm: hiểu "q1", "dưới 300k", "rẻ", tên loại. Không có đúng tên thì tìm tên gần giống và báo là gần giống (r.gan).
+const LOAI_TU=[["phim",/\b(xem phim|rap phim|rap chieu phim|phim|rap)\b/],["cafe",/\b(quan ca phe|ca phe|cafe|coffee|coffe|cf)\b/],["gym",/\b(phong gym|tap gym|gym|jym|gim)\b/],["hoc",/\b(hoc tieng|trung tam ngoai ngu|ngoai ngu)\b/],["choi",/\b(vui choi|cho choi|di choi)\b/],["an",/\b(quan an|an uong|nha hang)\b/]];
+const DEM_TU=new Set("o tai gan day toi cho quan re nhat ngon tim gia mot".split(" "));
+function lechChu(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;let t=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const u=[i];for(let j=1;j<=b.length;j++)u[j]=Math.min(t[j]+1,u[j-1]+1,t[j-1]+(a[i-1]!==b[j-1]));t=u}return t[b.length]}
+export function tim(ds,q,n=30){let k=kd(q),o=null,tran=null;if(k.length<2)return[];
+  k=k.replace(/\b(?:q|quan)[. ]?(\d{1,2})\b/,(_,s)=>{o="Quận "+ +s;return" "}).replace(/\b(?:duoi|toi da|khong qua)\s*(\d+(?:[.,]\d+)?)\s*(k|nghin|ngan|tr|trieu)?(?![\w.])/,(_,s,d)=>{tran=/^tr/.test(d||"")?+s.replace(",",".")*1e6:d?+s.replace(/[.,]/g,"")*1e3:+s.replace(/[.,]/g,"")*(+s.replace(/[.,]/g,"")<1e3?1e3:1);return" "}).replace(/\s+/g," ").trim();
+  const re=/\bre\b/.test(k),nen=ds.filter(c=>(!o||c.q===o)&&(tran==null||c._s!=null&&c._s<=tran));
+  const xep=(r,k)=>r.map(c=>{const t=kd(c.t);return[c,(!k||t===k?0:t.startsWith(k)?1:t.includes(k)?2:3)+(c.g==null?.5:0)]}).sort((a,b)=>a[1]-b[1]||(tran!=null?a[0]._s-b[0]._s:0)).slice(0,n).map(a=>a[0]);
+  let r=k||o||tran!=null?nen.filter(c=>!k||khop(c,k)):[];if(r.length)return xep(r,k);
+  let l=null,m=k;for(const[x,y]of LOAI_TU)if(y.test(m)){l=x;m=m.replace(y," ");break}
+  const tu=m.split(" ").filter(w=>w&&!DEM_TU.has(w));
+  r=nen.filter(c=>(!l||c.l===l)&&(!tu.length||khop(c,tu.join(" "))));if((l||tu.length)&&r.length)return re||tran!=null||!tu.length?[...r].sort((a,b)=>(a._s??1/0)-(b._s??1/0)).slice(0,n):xep(r,tu.join(" "));
+  if(!tu.some(w=>w.length>4))return[];
+  const g=[];for(const c of nen){if(l&&c.l!==l)continue;const ten=c._t||(c._t=kd(c.t).split(/[^a-z0-9]+/));let d=0;for(const w of tu){if(khop(c,w))continue;const mx=w.length>=7?2:w.length>4?1:0;const e=mx?Math.min(...ten.map(x=>x.length>3?lechChu(w,x,mx):9)):9;if(e>mx){d=1/0;break}d+=e}if(d<1/0)g.push([c,d+(c.g==null?.5:0)])}
+  const kq=g.sort((a,b)=>a[1]-b[1]).slice(0,n).map(a=>a[0]);kq.gan=true;return kq}
 // "Chọn giúp tôi": chỉ xét chỗ có giá, trong túi tiền. Mở vòng tìm dần tới khi có ít nhất 3 lựa chọn.
 export function chon(ds,gia,{vt,tran,ct,n=5}){
   const p=c=>donGia(gia[c.g],ct),u=ds.filter(c=>co(c,gia)&&!(ct&&thieuCT(c.l,gia[c.g]))&&(tran==null||p(c)<=tran));if(!u.length)return{ds:[],vong:null};
