@@ -14,8 +14,10 @@ async function goi(p,d){const r=await fetch(CAUHINH.mayChu+p,{method:"POST",head
 export async function nap(){if(!co)return;try{const r=await fetch(CAUHINH.mayChu+"/diem");if(r.ok){bang=await r.json();bao()}}catch{}}
 // Turnstile chỉ tải khi chấm lần đầu, và chỉ hiện ô khi Cloudflare nghi là máy tự bấm
 let ts;const taiTs=()=>ts||(ts=new Promise((x,y)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.onload=()=>x(window.turnstile);s.onerror=()=>{ts=null;s.remove();y(Error("turnstile"))};document.head.append(s)}));
-async function xinVe(){const t=await taiTs(),o=document.createElement("div");o.id="nguoithat";document.body.append(o);let id;
-  try{const ma=await new Promise((x,y)=>{setTimeout(()=>y(Error("lau")),90000);id=t.render(o,{sitekey:CAUHINH.turnstile,language:"vi",appearance:"interaction-only",callback:x,"error-callback":()=>{y(Error("turnstile"));return true}})});g.ve=(await goi("/xac-minh",{may:may(),ma})).ve;ghi()}finally{if(id!=null)t.remove(id);o.remove()}}
+async function xinVe(){const t=await taiTs(),o=document.createElement("div");o.id="nguoithat";o.setAttribute("role","group");o.setAttribute("aria-label","Xác minh để tính phiếu");o.innerHTML='<p>Bấm vào ô này để phiếu được tính</p><div></div><button>Để sau</button>';document.body.append(o);let id;
+  try{const ma=await new Promise((x,y)=>{const h=setTimeout(()=>y(Error("lau")),60000);o.lastChild.onclick=()=>y(Error("để sau"));
+      id=t.render(o.children[1],{sitekey:CAUHINH.turnstile,language:"vi",appearance:"interaction-only",callback:x,"before-interactive-callback":()=>{clearTimeout(h);o.classList.add("hien")},"error-callback":()=>{y(Error("turnstile"));return true}})});
+    g.ve=(await goi("/xac-minh",{may:may(),ma})).ve;ghi()}finally{if(id!=null)t.remove(id);o.remove()}}
 async function gui1(){
   if(g.xoa){await goi("/xoa",{may:g.xoa});delete g.xoa;ghi()}
   for(const id of Object.keys(g.hang)){const p=g.hang[id];
