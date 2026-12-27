@@ -61,5 +61,9 @@ export function mucGia(c,ds,gia,ct){const p=donGia(gia[c.g],ct);if(p==null)retur
 // Ba nấc túi tiền lấy từ giá thật, bỏ nấc trùng
 export function nacTien(gia,ds,ct){const v=[...new Set(ds.filter(c=>co(c,gia)).map(c=>donGia(gia[c.g],ct)))].sort((a,b)=>a-b);if(v.length<3)return v.slice(0,-1);const t=[v[Math.floor((v.length-1)*.25)],v[Math.floor((v.length-1)*.6)]];return[...new Set(t)].filter(x=>x<v.at(-1))}
 export const soNgay=(ngay,nay=new Date())=>Math.floor((nay-new Date(ngay+"T00:00:00+07:00"))/864e5);
-export const chiDuong=c=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([c.t,c.d,c.q,"TP.HCM"].filter(Boolean).join(", "));
+const noi=c=>[c.t,c.d,c.q,"TP.HCM"].filter(Boolean).join(", ");
+export const chiDuong=c=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(noi(c));
+export const xemGoogle=c=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(noi(c));
+// Chỗ đáng đi lại lên trước, chưa chấm đứng giữa "cũng được" và "thôi khỏi", cùng điểm thì mới đi lên trước
+export const xepDiem=(ds,diem)=>ds.map((c,i)=>[c,diem(c.id)||1.5,i]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).map(x=>x[0]);
 export function docDen(buf,khung,MA){const v=new DataView(buf),n=buf.byteLength/6,o=[],dem={};for(let i=0;i<n;i++){const l=MA[v.getUint8(i*6+4)];dem[l]=(dem[l]??-1)+1;o.push({l,i:dem[l],co:v.getUint8(i*6+5),x:khung[0]+v.getUint16(i*6,true)/65535*(khung[2]-khung[0]),y:khung[1]+v.getUint16(i*6+2,true)/65535*(khung[3]-khung[1])})}return o}

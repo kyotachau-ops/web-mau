@@ -13,10 +13,15 @@ export const toi=doc();
 const ghi=()=>{try{localStorage[K]=JSON.stringify(toi);return true}catch{return false}};
 export const co2=(k,id)=>toi[k].some(x=>x.id===id);
 export function doi(k,id,them={}){const c=co2(k,id);toi[k]=c?toi[k].filter(x=>x.id!==id):[...toi[k],{id,...them}];ghi();return!c}
+// Chấm điểm nằm ngay trong mục đã đi: cham 1 đến 3, gia d(đúng) c(cao hơn) t(thấp hơn), luc là giá đang ghi lúc bấm
+export const daDi=id=>toi.di.find(x=>x.id===id);
+export const diem=id=>{const k=daDi(id)?.cham;return k===1||k===2||k===3?k:0};
+export function ghiDi(id,them){toi.di=toi.di.map(x=>x.id===id?{...x,...them}:x);return ghi()}
+export function traLai(x){if(!co2("di",x.id)){toi.di=[...toi.di,x];ghi()}}
 export function ssDoi(id){ // khay so sánh: tối đa 2 chỗ, luôn cùng loại
   if(toi.ss.includes(id))toi.ss=toi.ss.filter(x=>x!==id);else{toi.ss=toi.ss.filter(x=>x[0]===id[0]);toi.ss=[...toi.ss,id].slice(-2)}ghi();return toi.ss}
 export function ssDat(a){toi.ss=a.filter(Boolean).slice(0,2);ghi()}
 export function nvDat(o){toi.nv=o;return ghi()}
 export function xoaHet(){toi.nv=null;toi.luu=[];toi.di=[];toi.ss=[];try{localStorage.removeItem(K)}catch{}}
 export const banSao=()=>JSON.stringify({dilandau:1,luu:toi.luu,di:toi.di,nv:toi.nv});
-export function napBanSao(s){const d=JSON.parse(s);if(d.dilandau!==1)throw Error("sai tệp");const s1=a=>(Array.isArray(a)?a:[]).filter(x=>/^[gpcavh][0-9a-f]{7}$/.test(x?.id)).map(x=>({id:x.id,...(x.ngay&&/^\d{4}-\d\d-\d\d$/.test(x.ngay)?{ngay:x.ngay}:{})}));if(d.nv&&typeof d.nv==="object")toi.nv=Object.fromEntries(Object.entries(d.nv).filter(([k,v])=>/^[a-z]{2,6}$/.test(k)&&Number.isInteger(v)));for(const k of["luu","di"])for(const x of s1(d[k]))if(!co2(k,x.id))toi[k].push(x);ghi()}
+export function napBanSao(s){const d=JSON.parse(s);if(d.dilandau!==1)throw Error("sai tệp");const s1=a=>(Array.isArray(a)?a:[]).filter(x=>/^[gpcavh][0-9a-f]{7}$/.test(x?.id)).map(x=>({id:x.id,...(x.ngay&&/^\d{4}-\d\d-\d\d$/.test(x.ngay)?{ngay:x.ngay}:{}),...([1,2,3].includes(x.cham)?{cham:x.cham}:{}),...(["d","c","t"].includes(x.gia)&&Number.isInteger(x.luc)?{gia:x.gia,luc:x.luc}:{})}));if(d.nv&&typeof d.nv==="object")toi.nv=Object.fromEntries(Object.entries(d.nv).filter(([k,v])=>/^[a-z]{2,6}$/.test(k)&&Number.isInteger(v)));for(const k of["luu","di"])for(const x of s1(d[k]))if(!co2(k,x.id))toi[k].push(x);ghi()}
