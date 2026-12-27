@@ -1,0 +1,21 @@
+// Nạp dữ liệu theo từng loại, và nhớ những gì người dùng làm. Mọi thứ nằm trên máy người dùng.
+import {DAU} from "./cauhinh.js";
+const goc=new URL("../data/",import.meta.url),nho={},hoi={};
+export const tt=()=>hoi.tt||(hoi.tt=lay("thong-tin.json"));
+async function lay(f){for(let i=0;;i++){try{const r=await fetch(new URL(f,goc));if(!r.ok)throw Error(r.status);return await(f.endsWith(".bin")?r.arrayBuffer():r.json())}catch(e){if(i>=2)throw e;await new Promise(x=>setTimeout(x,600*(i+1)))}}}
+export const den=()=>hoi.den||(hoi.den=lay("den.bin"));
+export const co=l=>nho[l];
+export function nap(l){return hoi[l]||(hoi[l]=lay(l+".json").then(j=>{j.cho.forEach((c,i)=>{c.l=l;c.i=i;if(c.g!=null)c._s=j.gia[c.g].gia});j.theo=new Map(j.cho.map(c=>[c.id,c]));return nho[l]=j}).catch(e=>{delete hoi[l];throw e}))}
+export async function cho(id){const l=DAU[id?.[0]];if(!l)return null;const j=await nap(l);return j.theo.get(id)||null}
+export const gia=c=>c?.g==null?null:nho[c.l].gia[c.g];
+const K="dilandau.saigon.1",doc=()=>{try{const d=JSON.parse(localStorage[K]||"{}");return{luu:Array.isArray(d.luu)?d.luu:[],di:Array.isArray(d.di)?d.di:[],ss:Array.isArray(d.ss)?d.ss:[]}}catch{return{luu:[],di:[],ss:[]}}};
+export const toi=doc();
+const ghi=()=>{try{localStorage[K]=JSON.stringify(toi);return true}catch{return false}};
+export const co2=(k,id)=>toi[k].some(x=>x.id===id);
+export function doi(k,id,them={}){const c=co2(k,id);toi[k]=c?toi[k].filter(x=>x.id!==id):[...toi[k],{id,...them}];ghi();return!c}
+export function ssDoi(id){ // khay so sánh: tối đa 2 chỗ, luôn cùng loại
+  if(toi.ss.includes(id))toi.ss=toi.ss.filter(x=>x!==id);else{toi.ss=toi.ss.filter(x=>x[0]===id[0]);toi.ss=[...toi.ss,id].slice(-2)}ghi();return toi.ss}
+export function ssDat(a){toi.ss=a.filter(Boolean).slice(0,2);ghi()}
+export function xoaHet(){toi.luu=[];toi.di=[];toi.ss=[];try{localStorage.removeItem(K)}catch{}}
+export const banSao=()=>JSON.stringify({dilandau:1,luu:toi.luu,di:toi.di});
+export function napBanSao(s){const d=JSON.parse(s);if(d.dilandau!==1)throw Error("sai tệp");const s1=a=>(Array.isArray(a)?a:[]).filter(x=>/^[gpcavh][0-9a-f]{7}$/.test(x?.id)).map(x=>({id:x.id,...(x.ngay&&/^\d{4}-\d\d-\d\d$/.test(x.ngay)?{ngay:x.ngay}:{})}));for(const k of["luu","di"])for(const x of s1(d[k]))if(!co2(k,x.id))toi[k].push(x);ghi()}

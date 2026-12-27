@@ -1,0 +1,62 @@
+// Toàn bộ phép tính. Không đụng tới màn hình, nên kiểm tra được bằng node --test.
+export const kd=s=>(s||"").toLowerCase().replace(/đ/g,"d").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+export const tien=n=>Math.round(n).toLocaleString("de-DE")+"đ";
+export function gon(n){if(n===0)return"0đ";if(n>=1e6){const t=Math.round(n/1e4)/100;return String(t).replace(".",",")+"tr"}return Math.round(n/1e3)+"k"}
+const KX=111.32*Math.cos(10.79*Math.PI/180),KY=110.57;
+export const xa=(a,b)=>Math.hypot((a.x-b.x)*KX,(a.y-b.y)*KY);
+export const km=d=>d<1?Math.max(50,Math.round(d*20)*50)+" m":(d<10?(Math.round(d*10)/10).toString().replace(".",","):Math.round(d))+" km";
+export const cuoiTuan=d=>[0,5,6].includes(d.getDay()); // rạp và chỗ chơi tính giá cuối tuần từ thứ Sáu
+// Giá một đơn vị vào ngày thường hay cuối tuần. Trả null khi chưa có giá, không bao giờ đoán.
+export function donGia(g,ct){if(!g||g.gia==null)return null;return ct&&g.gia2!=null?g.gia2:g.gia}
+// Rạp chỉ công bố giá ngày thường: cuối tuần chắc chắn cao hơn mà không biết bao nhiêu.
+export const thieuCT=(loai,g)=>loai==="phim"&&!!g&&g.gia!=null&&g.gia2==null;
+// So hai chỗ thì phải cùng loại ngày. Một bên thiếu giá cuối tuần thì so bằng giá ngày thường.
+export const ctChung=(loai,a,b,ct)=>ct&&!thieuCT(loai,a)&&!thieuCT(loai,b);
+// Tổng tiền tập n tháng: cách mua rẻ nhất từ các gói có thật, được mua dư tháng.
+export function tongGym(goi,n){
+  if(!goi?.length)return null;const T=Array(n+1).fill(Infinity),V=Array(n+1).fill(null);T[0]=0;
+  for(let i=1;i<=n;i++)for(const[m,p]of goi){const c=T[Math.max(0,i-m)]+p;if(c<T[i]){T[i]=c;V[i]=[m,p]}}
+  if(!isFinite(T[n]))return null;const mua=[];for(let i=n;i>0;i-=V[i][0])mua.push(V[i][0]);return{tong:T[n],mua,thang:mua.reduce((a,b)=>a+b,0)}
+}
+// Tổng tiền mang theo. sl: số người (hoặc số tháng với gym)
+export function tong(loai,c,g,sl,ct){
+  if(!g||g.gia==null)return null;
+  if(loai==="gym"){const t=tongGym(c.goi,sl);return t?t.tong:null}
+  if(loai==="hoc")return g.tong*sl;
+  return donGia(g,ct)*sl;
+}
+// So hai chỗ cùng loại. Trả về chỗ rẻ hơn và chênh lệch, hoặc null khi thiếu giá.
+export function chenh(a,b){if(a==null||b==null)return null;return a===b?{re:-1,lech:0}:{re:a<b?0:1,lech:Math.abs(a-b)}}
+const co=(c,gia)=>c.g!=null&&gia[c.g].gia!=null; // có bản ghi giá mà chưa có số thì vẫn là chưa có giá
+export function loc(ds,gia,{o,coGia,nhan,q,vt,xep}={}){
+  const k=kd(q);let r=ds.filter(c=>(!coGia||co(c,gia))&&(!nhan||c.nhan===nhan)&&(!o||c.q===o)&&(!k||khop(c,k)));
+  const p=c=>co(c,gia)?gia[c.g].gia:Infinity,d=c=>vt?xa(c,vt):0;
+  if(xep==="re")r=[...r].sort((a,b)=>p(a)-p(b)||d(a)-d(b)||a.t.localeCompare(b.t,"vi"));
+  else if(!vt){const n={},t=new Map(r.map(c=>{const k=c.nhom||c.t;return[c,n[k]=(n[k]??-1)+1]}));r=[...r].sort((a,b)=>co(b,gia)-co(a,gia)||t.get(a)-t.get(b))} // mỗi chuỗi một chi nhánh trước, cho dễ so
+  else r=[...r].sort((a,b)=>d(a)-d(b));
+  return r;
+}
+export function khop(c,k){const s=c._k||(c._k=kd(c.t+" "+(c.d||"")+" "+c.q+" "+(c.nhan||"")));return k.split(" ").every(w=>s.includes(w))}
+export function tim(ds,q,n=30){const k=kd(q);if(k.length<2)return[];return ds.filter(c=>khop(c,k)).map(c=>{const t=kd(c.t);return[c,(t===k?0:t.startsWith(k)?1:t.includes(k)?2:3)+(c.g==null?.5:0)]}).sort((a,b)=>a[1]-b[1]).slice(0,n).map(a=>a[0])}
+// "Chọn giúp tôi": chỉ xét chỗ có giá, trong túi tiền. Mở vòng tìm dần tới khi có ít nhất 3 lựa chọn.
+export function chon(ds,gia,{vt,tran,ct}){
+  const p=c=>donGia(gia[c.g],ct),u=ds.filter(c=>co(c,gia)&&!(ct&&thieuCT(c.l,gia[c.g]))&&(tran==null||p(c)<=tran));if(!u.length)return{ds:[],vong:null};
+  let vong=null,r=u;if(vt)for(const v of[2,4,8,50]){r=u.filter(c=>xa(c,vt)<=v);vong=v;if(r.length>=3||v===50)break}
+  const ps=r.map(p),lo=Math.min(...ps),hi=Math.max(...ps),D=vong||1;
+  const diem=c=>(gia[c.g].tu?.15:0)+(hi>lo?(p(c)-lo)/(hi-lo):0)*1.1+(vt?xa(c,vt)/D:0);
+  const s=[...r].sort((a,b)=>diem(a)-diem(b)||a.t.localeCompare(b.t,"vi")),out=[],ten=new Set();
+  for(const c of s){const n=c.nhom||c.t;if(ten.has(n))continue;ten.add(n);out.push(c);if(out.length===5)break}
+  return{ds:out,vong,xet:r.length,re:lo};
+}
+export function viSao(c,g,{vt,ct,vong,xet,re},dem){
+  const p=donGia(g,ct),d=vt?xa(c,vt):null;
+  if(p===re&&g.tu&&xet>1)return `Giá khởi điểm thấp nhất trong ${xet} ${dem}${vong&&vong<50?` quanh ${vong} km`:""}${d!=null?`, cách ${km(d)}`:""}.`;
+  if(p===re&&xet>1)return `${p===0?"Vào cửa tự do":"Rẻ nhất"} trong ${xet} ${dem} có giá${vong&&vong<50?` quanh ${vong} km`:""}${d!=null?`, cách ${km(d)}`:""}.`;
+  if(d!=null)return `Cách ${km(d)}, hơn chỗ rẻ nhất ${tien(p-re)}.`;
+  return `Hợp giá nhất trong ${xet} ${dem} có giá.`;
+}
+// Ba nấc túi tiền lấy từ giá thật, bỏ nấc trùng
+export function nacTien(gia,ds,ct){const v=[...new Set(ds.filter(c=>co(c,gia)).map(c=>donGia(gia[c.g],ct)))].sort((a,b)=>a-b);if(v.length<3)return v.slice(0,-1);const t=[v[Math.floor((v.length-1)*.25)],v[Math.floor((v.length-1)*.6)]];return[...new Set(t)].filter(x=>x<v.at(-1))}
+export const soNgay=(ngay,nay=new Date())=>Math.floor((nay-new Date(ngay+"T00:00:00+07:00"))/864e5);
+export const chiDuong=c=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([c.t,c.d,c.q,"TP.HCM"].filter(Boolean).join(", "));
+export function docDen(buf,khung,MA){const v=new DataView(buf),n=buf.byteLength/6,o=[],dem={};for(let i=0;i<n;i++){const l=MA[v.getUint8(i*6+4)];dem[l]=(dem[l]??-1)+1;o.push({l,i:dem[l],co:v.getUint8(i*6+5),x:khung[0]+v.getUint16(i*6,true)/65535*(khung[2]-khung[0]),y:khung[1]+v.getUint16(i*6+2,true)/65535*(khung[3]-khung[1])})}return o}
