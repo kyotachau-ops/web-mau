@@ -36,7 +36,8 @@ const dang=k=>S.dang===k?' aria-current="page"':"";
 function dauTrang(t,phu,lui="#/"){S.td=t?`<div class="tieude"><a class="tron" href="${lui}" aria-label="Quay lại" data-lui>${NUT.lui}</a><h1>${esc(t)}${phu?`<small>${esc(phu)}</small>`:""}</h1></div>`:"";
   dau.innerHTML=rong.matches?`${hieu}<nav aria-label="Menu chính">${MENU.map(([k,a])=>`<a href="#/${k}"${dang(k)}>${a}</a>`).join("")}</nav>${nutTim}${nutDen()}${daCai()?"":`<button class="nut chinh" data-cai>Cài app</button>`}`:t?S.td+nutTim+nutDen():hieu+nutTim+(daCai()?"":`<button class="tron" data-cai>Cài app</button>`);
   $("#tab").innerHTML=MENU.map(([k,a,h,b])=>`<a href="#/${k}"${dang(k)}>${h}${b||a}</a>`).join("")}
-function tamHien(html,kieu=""){tam.onclick=null;tam.className=kieu;tam.innerHTML=(rong.matches&&S.td||"")+html;tam.scrollTop=0}
+// Khung và nội dung đổi cùng lúc, để mạng chậm không thấy nội dung cũ trong khung mới
+function tamHien(html,kieu=""){document.body.className=S.lop;dau.classList.toggle("dacdau",S.dang!=="");tam.onclick=null;tam.className=kieu;tam.innerHTML=(rong.matches&&S.td||"")+html;tam.scrollTop=0}
 const chan=()=>{if(S.dang==="")return innerHeight*(rong.matches?.05:.5);if(rong.matches)return 0;const h=tam.getBoundingClientRect();return Math.max(0,Math.min(innerHeight*.72,innerHeight-h.top))};
 const mapLam=f=>{if(S.map){S.map.le({top:rong.matches?30:66,bottom:chan()+10,left:S.dang===""&&rong.matches?innerWidth*.42:0,right:0});f(S.map)}else S.cho=f};
 const veDen=()=>{if(!S.map)return;S.map.di(S.daDi||[])};
@@ -156,7 +157,7 @@ M.nguon=async()=>{const t=await K.tt();dauTrang("Giá lấy từ đâu?","","#/"
   ${CAUHINH.trangFacebook?`<a class="nut chinh" href="${fb("Tôi là chủ một chỗ trên bản đồ: ")}" target="_blank" rel="noopener">Đây là chỗ của tôi</a>`:""}<button class="nut" data-offline>Tải bản đồ để dùng khi mất mạng (17 MB)</button></div>`,"dac day")};
 function khongCo(){dauTrang("Không thấy chỗ này","","#/");tamHien(`<div class="trong"><p>Đường dẫn này cũ hoặc bị thiếu chữ.</p><a class="nut chinh" href="#/">Về trang đầu</a></div>`,"dac")}
 // ---- điều hướng
-async function di(){const p=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split("/"),k=p[0];S.dang=k;const lan=++S.lan;document.body.className=(k===""?"trangnha ":"")+(["","toi","chon"].includes(k)&&!p[1]||k==="so"&&!p[1]?"cotab":"");dau.classList.toggle("dacdau",k!=="");S.nghi=false;S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();
+async function di(){const p=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split("/"),k=p[0];S.dang=k;const lan=++S.lan;S.lop=(k===""?"trangnha ":"")+(["","toi","chon","so"].includes(k)&&!p[1]?"cotab":"");S.nghi=false;S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();
   const cham=setTimeout(()=>{if(S.lan===lan)tamHien(`<div class="trong" role="status"><p>Đang mở…</p></div>`,"dac")},500);
   try{const f=LOAI[k]?()=>manLoai(k):M[k]?()=>M[k](...p.slice(1)):khongCo;await f();clearTimeout(cham);if(S.lan!==lan)return;if(lan>1&&k!=="tim")tam.focus({preventScroll:true})}
   catch(e){clearTimeout(cham);if(S.lan!==lan)return;console.warn(e);dauTrang("Mất kết nối","","#/");tamHien(`<div class="trong"><p>Chưa tải được dữ liệu. Kiểm tra mạng rồi thử lại.</p><button class="nut chinh" data-lai>Thử lại</button></div>`,"dac")}}
