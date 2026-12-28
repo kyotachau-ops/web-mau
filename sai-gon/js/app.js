@@ -53,7 +53,7 @@ function dauTrang(t,phu,lui="#/"){S.td=t?`<div class="tieude"><a class="tron" hr
   dau.innerHTML=rong.matches?`${hieu}<nav aria-label="Menu chính">${MENU.map(([k,a])=>`<a href="#/${k}"${dang(k)}>${a}</a>`).join("")}</nav>${nutTim}${nutToi()}`:t?S.td+nutTim+nutToi():hieu+nutTim+nutToi();
   $("#tab").innerHTML=MENU.map(([k,a,h,b])=>`<a href="#/${k}"${dang(k)}${h==="mat"?` class="mat"`:""}>${h==="mat"?mat():h}${b||a}</a>`).join("")}
 // Khung và nội dung đổi cùng lúc, để mạng chậm không thấy nội dung cũ trong khung mới
-function tamHien(html,kieu=""){document.body.className=S.lop;dau.classList.toggle("dacdau",S.dang!=="");tam.onclick=null;tam.className=kieu;tam.innerHTML=(rong.matches&&S.td||"")+html;tam.scrollTop=0}
+function tamHien(html,kieu=""){S.daVe=S.lan;document.body.className=S.lop;dau.classList.toggle("dacdau",S.dang!=="");tam.onclick=null;tam.className=kieu;tam.innerHTML=(rong.matches&&S.td||"")+html;tam.scrollTop=0}
 const chan=()=>{if(S.dang==="")return innerHeight*(rong.matches?.05:.5);if(rong.matches)return 0;const h=tam.getBoundingClientRect();return Math.max(0,Math.min(innerHeight*.72,innerHeight-h.top))};
 const mapLam=f=>{if(S.map){S.map.le({top:rong.matches?30:S.dang==="cho"?178:66,bottom:chan()+10,left:S.dang===""&&rong.matches?innerWidth*.42:0,right:0});f(S.map)}else S.cho=f};
 const veDen=()=>{if(!S.map)return;S.map.di(S.daDi||[])};
@@ -177,7 +177,7 @@ M.nhanvat=async()=>{dauTrang("Nhân vật của bạn","","#/");S.td="";tamHien(
   the:async o=>{const f=new File([await T.tamThe(o)],"nhan-vat.png",{type:"image/png"});try{if(navigator.canShare?.({files:[f]})&&!rong.matches){await navigator.share({files:[f]});return}}catch(e){if(e.name==="AbortError")return}tai(f,"nhan-vat.png");bao("Đã tải ảnh về máy")}})};
 // ---- tìm
 M.tim=async()=>{dauTrang("Tìm","","#/");tamHien(`<label class="oTim">${NUT.tim}<span class="an">Tên chỗ hoặc tên đường</span><input type="search" placeholder="Tên chỗ hoặc tên đường" autocomplete="off" enterkeyhint="search"></label><div id="kq" aria-live="polite"><p class="nho">Ví dụ: cơm tấm q1, buffet dưới 300k, bảo tàng, nguyễn trãi</p></div>`,"dac day");
-  const o=$("input",tam),kq=$("#kq");o.focus();const lan=S.lan;let tat=null;const lam=()=>{if(!tat)return;const r=L.tim(tat,o.value,40);kq.innerHTML=o.value.trim().length<2?`<p class="nho">Gõ từ 2 chữ trở lên, không cần dấu.</p>`:r.length?`${r.gan?`<p class="nho">Không có đúng tên đó. Gần giống nhất:</p>`:""}<div class="ds">${r.map(c=>`<div>${ve(c)}</div>`).join("")}</div>`:`<div class="trong"><p>Không thấy chỗ nào tên như vậy. Dữ liệu mới có khu nội thành, và có thể thiếu quán nhỏ.</p></div>`};
+  const o=$("input",tam),kq=$("#kq");o.focus();const lan=S.lan;let tat=null;const lam=()=>{if(!tat){kq.innerHTML=`<p class="nho">Đang tải danh sách chỗ…</p>`;return}const r=L.tim(tat,o.value,40);kq.innerHTML=o.value.trim().length<2?`<p class="nho">Gõ từ 2 chữ trở lên, không cần dấu.</p>`:r.length?`${r.gan?`<p class="nho">Không có đúng tên đó. Gần giống nhất:</p>`:""}<div class="ds">${r.map(c=>`<div>${ve(c)}</div>`).join("")}</div>`:`<div class="trong"><p>Không thấy chỗ nào tên như vậy. Dữ liệu mới có khu nội thành, và có thể thiếu quán nhỏ.</p></div>`};
   let t;o.oninput=()=>{clearTimeout(t);t=setTimeout(lam,110)};
   const v=await Promise.all(THU_TU.map(K.nap));if(S.lan!==lan)return;tat=v.flatMap(j=>j.cho);if(o.value)lam()};
 // ---- nguồn và quyền riêng tư
@@ -202,7 +202,7 @@ M.hoikho=async()=>{const js=await Promise.all(THU_TU.map(K.nap)),n={chinh:0,ba:0
 function khongCo(){dauTrang("Không thấy chỗ này","","#/");tamHien(`<div class="trong"><p>Đường dẫn này cũ hoặc bị thiếu chữ.</p><a class="nut chinh" href="#/">Về trang đầu</a></div>`,"dac")}
 // ---- điều hướng
 async function di(){let h=location.hash.replace(/^#\/?/,"");try{h=decodeURIComponent(h)}catch{h="?"}const p=h.split("/"),k=p[0],cua=Object.hasOwn;S.dang=k;const lan=++S.lan;S.lop=(k===""?"trangnha ":k==="nhanvat"?"taonv ":"")+(["","toi","chon","so"].includes(k)&&!p[1]?"cotab":"");S.nghi=false;S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();if(k!=="toi"&&S.map)S.map.trang(false);
-  const cham=setTimeout(()=>{if(S.lan===lan)tamHien(`<div class="trong" role="status"><p>Đang mở…</p></div>`,"dac")},500);
+  const cham=setTimeout(()=>{if(S.lan===lan&&S.daVe!==lan)tamHien(`<div class="trong" role="status"><p>Đang mở…</p></div>`,"dac")},500);
   try{const f=cua(LOAI,k)?()=>manLoai(k):cua(M,k)?()=>M[k](...p.slice(1)):khongCo;await f();clearTimeout(cham);if(S.lan!==lan)return;if(lan>1&&k!=="tim")tam.focus({preventScroll:true})}
   catch(e){clearTimeout(cham);if(S.lan!==lan)return;console.warn(e);dauTrang("Mất kết nối","","#/");tamHien(`<div class="trong"><p>Chưa tải được dữ liệu. Kiểm tra mạng rồi thử lại.</p><button class="nut chinh" data-lai>Thử lại</button></div>`,"dac")}}
 function viTri(xong){if(!navigator.geolocation)return bao("Máy này không cho lấy vị trí");bao("Đang tìm vị trí của bạn");navigator.geolocation.getCurrentPosition(async p=>{const v={x:p.coords.longitude,y:p.coords.latitude},b=(await K.tt()).khung;if(v.x<b[0]||v.x>b[2]||v.y<b[1]||v.y>b[3])return bao("Bạn đang ở ngoài khu bản đồ. Hãy chọn một quận.");S.vt=v;S.map?.toiDay(v);$("#bao").className="";xong(v)},()=>bao("Chưa lấy được vị trí. Bạn chọn quận cũng được."),{enableHighAccuracy:true,timeout:9000,maximumAge:120000})}
