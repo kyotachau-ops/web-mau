@@ -192,7 +192,7 @@ M.nguon=async()=>{const t=await K.tt();dauTrang("Giá lấy từ đâu?","","#/"
 M.hoikho=async()=>{const js=await Promise.all(THU_TU.map(K.nap)),n={chinh:0,ba:0,cong:0};js.forEach(j=>j.cho.forEach(c=>{const g=giaCo(c);if(g)n[g.tin]++}));dauTrang("Câu hỏi khó","","#/");
   const h=(a,b)=>`<details><summary>${a}</summary><p>${b}</p></details>`,s=x=>x.toLocaleString("de-DE");
   tamHien(`<div class="bai hoikho">${h("Giá này bịa ra à?",`Không. Mở một chỗ có giá, bấm "Giá này lấy từ đâu?" là thấy trang gốc và ngày đọc. Hiện ${s(n.chinh)} chỗ lấy từ trang chính thức, ${s(n.ba)} chỗ lấy từ trang bên thứ ba, ${s(n.cong)} chỗ công cộng vào miễn phí.`)}
-  ${h("Sao toàn quán chuỗi, cơm tấm đâu?","Cơm tấm, phở, bánh mì có rồi, nhưng phần lớn vẫn là quán chuỗi. Quán nhỏ ít khi đăng giá lên mạng, mà trang này không đoán giá. Đây là chỗ còn yếu nhất.")}
+  ${h("Có giá quán nhỏ không, hay toàn quán chuỗi?","Có hơn 70 quán nhỏ: cơm tấm, phở, bún, bánh mì, cơm gà. Phần lớn giá lấy từ bài viết trên mạng, nên quán có thể đã đổi giá. Quán nào chưa tìm được giá thì ghi là chưa có, không đoán.")}
   ${h("Có Google Maps rồi, cần gì trang này?","Muốn xem đường, giờ mở cửa hay đọc bình luận thì Google Maps tốt hơn. Trang này chỉ làm một việc: đặt giá của hai chỗ cạnh nhau, tính theo cùng một đơn vị, kèm nguồn.")}
   ${h("Tới nơi giá khác thì sao?","Có thể xảy ra, nhất là quán chuỗi vì mỗi chi nhánh có thể lệch. Buffet còn thêm thuế và nước. Giá ở đây là để ước lượng, nên hỏi lại trước khi đi. Đi rồi thì bấm Đã đi và báo giá thật cao hay thấp hơn.")}
   ${h("Ai trả tiền để được lên trước?",'Không ai cả. Thứ tự chỉ theo giá, khoảng cách và điểm người dùng chấm. Sau này nếu có quảng cáo thì sẽ ghi rõ chữ Quảng cáo và không đổi thứ tự.')}
