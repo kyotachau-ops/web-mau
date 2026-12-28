@@ -30,12 +30,17 @@ export function chenh(a,b){if(a==null||b==null)return null;return a===b?{re:-1,l
 const co=(c,gia)=>c.g!=null&&gia[c.g].gia!=null; // có bản ghi giá mà chưa có số thì vẫn là chưa có giá
 // Ăn uống có hai kiểu giá: "buf" là buffet, "mon" là một phần ăn. Chưa có giá thì chưa biết kiểu nào.
 export const kieu=(c,gia)=>c.g==null||gia[c.g].gia==null?"":gia[c.g].buffet?"buf":"mon";
-export function loc(ds,gia,{o,coGia,nhan,kieu:kl,q,vt,xep,diem}={}){
-  const k=kd(q);let r=ds.filter(c=>(!coGia||co(c,gia))&&(!nhan||c.nhan===nhan)&&(!kl||kieu(c,gia)===kl)&&(!o||c.q===o)&&(!k||khop(c,k)));
+// Quán nhỏ: bán theo phần, không phải gà rán, mì cay, burger, và không quá hai chỗ cùng tên. Trả về tập các chỗ đó.
+const CHUOI=new Set(["gà rán","mì cay","burger"]);
+export function quanNho(ds,gia){const d={};ds.forEach(c=>d[c.t]=(d[c.t]||0)+1);return new Set(ds.filter(c=>kieu(c,gia)==="mon"&&!CHUOI.has(c.nhan)&&d[c.t]<3))}
+// Ảnh minh họa món: mỗi chỗ luôn giữ một tấm, chia theo mã chỗ. Không có ảnh đúng món thì không có ảnh.
+export function anhMon(c,gia,kho){const k=kieu(c,gia)==="mon"&&kho?.[c.nhan];return k?k[[...c.id].reduce((a,x)=>(a*31+x.charCodeAt())>>>0,7)%k.length]:null}
+export function loc(ds,gia,{o,coGia,nhan,kieu:kl,q,vt,xep,diem,nho,truoc}={}){
+  const k=kd(q);let r=ds.filter(c=>(!coGia||co(c,gia))&&(!nhan||c.nhan===nhan)&&(!kl||kieu(c,gia)===kl)&&(!nho||truoc?.has(c))&&(!o||c.q===o)&&(!k||khop(c,k)));
   const p=c=>co(c,gia)?gia[c.g].gia:Infinity,d=c=>vt?xa(c,vt):0;
   if(xep==="re")r=[...r].sort((a,b)=>p(a)-p(b)||d(a)-d(b)||a.t.localeCompare(b.t,"vi"));
   else if(xep==="diem"){const s=new Map(r.map(c=>[c,diemChung(diem(c.id))??-1]));r=[...r].sort((a,b)=>s.get(b)-s.get(a)||d(a)-d(b)||p(a)-p(b))}
-  else if(!vt){const n={},t=new Map(r.map(c=>{const k=c.nhom||c.t;return[c,n[k]=(n[k]??-1)+1]}));r=[...r].sort((a,b)=>co(b,gia)-co(a,gia)||t.get(a)-t.get(b))} // mỗi chuỗi một chi nhánh trước, cho dễ so
+  else if(!vt){const n={},t=new Map(r.map(c=>{const k=truoc?.has(c)?"món "+c.nhan:c.nhom||c.t;return[c,n[k]=(n[k]??-1)+1]})),h=c=>+!!truoc?.has(c),m=c=>h(c)?n["món "+c.nhan]:0;r=[...r].sort((a,b)=>co(b,gia)-co(a,gia)||h(b)-h(a)||t.get(a)-t.get(b)||m(b)-m(a))} // quán nhỏ lên đầu, xen kẽ từng món, món nhiều quán đi trước; sau đó mỗi chuỗi một chi nhánh, cho dễ so
   else r=[...r].sort((a,b)=>d(a)-d(b));
   return r;
 }
