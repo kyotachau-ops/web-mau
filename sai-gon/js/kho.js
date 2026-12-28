@@ -1,11 +1,12 @@
 // Nạp dữ liệu theo từng loại, và nhớ những gì người dùng làm. Mọi thứ nằm trên máy người dùng.
 import {DAU} from "./cauhinh.js";
+import {kieu} from "./logic.js";
 const goc=new URL("../data/",import.meta.url),nho={},hoi={};
 export const tt=()=>hoi.tt||(hoi.tt=lay("thong-tin.json"));
 async function lay(f){for(let i=0;;i++){try{const r=await fetch(new URL(f,goc));if(!r.ok)throw Error(r.status);return await(f.endsWith(".bin")?r.arrayBuffer():r.json())}catch(e){if(i>=2)throw e;await new Promise(x=>setTimeout(x,600*(i+1)))}}}
 export const den=()=>hoi.den||(hoi.den=lay("den.bin"));
 export const co=l=>nho[l];
-export function nap(l){return hoi[l]||(hoi[l]=lay(l+".json").then(j=>{j.cho.forEach((c,i)=>{c.l=l;c.i=i;if(c.g!=null)c._s=j.gia[c.g].gia});j.theo=new Map(j.cho.map(c=>[c.id,c]));return nho[l]=j}).catch(e=>{delete hoi[l];throw e}))}
+export function nap(l){return hoi[l]||(hoi[l]=lay(l+".json").then(j=>{j.cho.forEach((c,i)=>{c.l=l;c.i=i;if(c.g!=null)c._s=j.gia[c.g].gia;if(l==="an")c._kieu=kieu(c,j.gia)});j.theo=new Map(j.cho.map(c=>[c.id,c]));return nho[l]=j}).catch(e=>{delete hoi[l];throw e}))}
 export async function cho(id){const l=DAU[id?.[0]];if(!l)return null;const j=await nap(l);return j.theo.get(id)||null}
 export const gia=c=>c?.g==null?null:nho[c.l].gia[c.g];
 const K="dilandau.saigon.1",doc=()=>{try{const d=JSON.parse(localStorage[K]||"{}");return{nv:d.nv&&typeof d.nv==="object"?d.nv:null,luu:Array.isArray(d.luu)?d.luu:[],di:Array.isArray(d.di)?d.di:[],ss:Array.isArray(d.ss)?d.ss:[]}}catch{return{nv:null,luu:[],di:[],ss:[]}}};

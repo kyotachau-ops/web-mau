@@ -28,8 +28,10 @@ export function tong(loai,c,g,sl,ct){
 // So hai chỗ cùng loại. Trả về chỗ rẻ hơn và chênh lệch, hoặc null khi thiếu giá.
 export function chenh(a,b){if(a==null||b==null)return null;return a===b?{re:-1,lech:0}:{re:a<b?0:1,lech:Math.abs(a-b)}}
 const co=(c,gia)=>c.g!=null&&gia[c.g].gia!=null; // có bản ghi giá mà chưa có số thì vẫn là chưa có giá
-export function loc(ds,gia,{o,coGia,nhan,q,vt,xep,diem}={}){
-  const k=kd(q);let r=ds.filter(c=>(!coGia||co(c,gia))&&(!nhan||c.nhan===nhan)&&(!o||c.q===o)&&(!k||khop(c,k)));
+// Ăn uống có hai kiểu giá: "buf" là buffet, "mon" là một phần ăn. Chưa có giá thì chưa biết kiểu nào.
+export const kieu=(c,gia)=>c.g==null||gia[c.g].gia==null?"":gia[c.g].buffet?"buf":"mon";
+export function loc(ds,gia,{o,coGia,nhan,kieu:kl,q,vt,xep,diem}={}){
+  const k=kd(q);let r=ds.filter(c=>(!coGia||co(c,gia))&&(!nhan||c.nhan===nhan)&&(!kl||kieu(c,gia)===kl)&&(!o||c.q===o)&&(!k||khop(c,k)));
   const p=c=>co(c,gia)?gia[c.g].gia:Infinity,d=c=>vt?xa(c,vt):0;
   if(xep==="re")r=[...r].sort((a,b)=>p(a)-p(b)||d(a)-d(b)||a.t.localeCompare(b.t,"vi"));
   else if(xep==="diem"){const s=new Map(r.map(c=>[c,diemChung(diem(c.id))??-1]));r=[...r].sort((a,b)=>s.get(b)-s.get(a)||d(a)-d(b)||p(a)-p(b))}
@@ -37,7 +39,7 @@ export function loc(ds,gia,{o,coGia,nhan,q,vt,xep,diem}={}){
   else r=[...r].sort((a,b)=>d(a)-d(b));
   return r;
 }
-export function khop(c,k){const s=c._k||(c._k=kd(c.t+" "+(c.d||"")+" "+c.q+" "+(c.nhan||"")+(c.l==="an"&&c.g!=null?" buffet":"")));return k.split(" ").every(w=>s.includes(w))}
+export function khop(c,k){const s=c._k||(c._k=kd(c.t+" "+(c.d||"")+" "+c.q+" "+(c.nhan||"")+(c._kieu==="buf"?" buffet":c._kieu==="mon"?" mon binh dan":"")));return k.split(" ").every(w=>s.includes(w))}
 // Tìm: hiểu "q1", "dưới 300k", "rẻ", tên loại. Không có đúng tên thì tìm tên gần giống và báo là gần giống (r.gan).
 const LOAI_TU=[["phim",/\b(xem phim|rap phim|rap chieu phim|phim|rap)\b/],["cafe",/\b(quan ca phe|ca phe|cafe|coffee|coffe|cf)\b/],["gym",/\b(phong gym|tap gym|gym|jym|gim)\b/],["hoc",/\b(hoc tieng|trung tam ngoai ngu|ngoai ngu)\b/],["choi",/\b(vui choi|cho choi|di choi)\b/],["an",/\b(quan an|an uong|nha hang)\b/]];
 const DEM_TU=new Set("o tai gan day toi cho quan re nhat ngon tim gia mot".split(" "));
@@ -45,7 +47,8 @@ function lechChu(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;let t=[...Ar
 export function tim(ds,q,n=30){let k=kd(q),o=null,tran=null;if(k.length<2)return[];
   k=k.replace(/\b(?:q|quan)[. ]?(\d{1,2})\b/,(_,s)=>{o="Quận "+ +s;return" "}).replace(/\b(?:duoi|toi da|khong qua)\s*(\d+(?:[.,]\d+)?)\s*(k|nghin|ngan|tr|trieu)?(?![\w.])/,(_,s,d)=>{tran=/^tr/.test(d||"")?+s.replace(",",".")*1e6:d?+s.replace(/[.,]/g,"")*1e3:+s.replace(/[.,]/g,"")*(+s.replace(/[.,]/g,"")<1e3?1e3:1);return" "}).replace(/\s+/g," ").trim();
   const re=/\bre\b/.test(k),nen=ds.filter(c=>(!o||c.q===o)&&(tran==null||c._s!=null&&c._s<=tran));
-  const xep=(r,k)=>r.map(c=>{const t=kd(c.t);return[c,(!k||t===k?0:t.startsWith(k)?1:t.includes(k)?2:3)+(c.g==null?.5:0)]}).sort((a,b)=>a[1]-b[1]||(tran!=null?a[0]._s-b[0]._s:0)).slice(0,n).map(a=>a[0]);
+  // Cùng mức khớp thì mỗi chuỗi một chi nhánh trước, để "gà rán" không ra toàn một hãng
+  const luot={};const xep=(r,k)=>r.map(c=>{const t=kd(c.t);return[c,(!k||t===k?0:t.startsWith(k)||c.g!=null&&c._kieu==="mon"&&kd(c.nhan)===k?1:t.includes(k)?2:3)+(c.g==null?.5:0),luot[c.t]=(luot[c.t]??-1)+1]}).sort((a,b)=>a[1]-b[1]||(tran!=null?a[0]._s-b[0]._s:0)||a[2]-b[2]).slice(0,n).map(a=>a[0]);
   let r=k||o||tran!=null?nen.filter(c=>!k||khop(c,k)):[];if(r.length)return xep(r,k);
   let l=null,m=k;for(const[x,y]of LOAI_TU)if(y.test(m)){l=x;m=m.replace(y," ");break}
   const tu=m.split(" ").filter(w=>w&&!DEM_TU.has(w));
