@@ -34,7 +34,7 @@ export const kieu=(c,gia)=>c.g==null||gia[c.g].gia==null?"":gia[c.g].buffet?"buf
 const CHUOI=new Set(["gà rán","mì cay","burger"]);
 export function quanNho(ds,gia){const d={};ds.forEach(c=>d[c.t]=(d[c.t]||0)+1);return new Set(ds.filter(c=>kieu(c,gia)==="mon"&&!CHUOI.has(c.nhan)&&d[c.t]<3))}
 // Ảnh minh họa món: mỗi chỗ luôn giữ một tấm, chia theo mã chỗ. Không có ảnh đúng món thì không có ảnh.
-export function anhMon(c,gia,kho){const k=kieu(c,gia)==="mon"&&kho?.[c.nhan];return k?k[[...c.id].reduce((a,x)=>(a*31+x.charCodeAt())>>>0,7)%k.length]:null}
+export function anhMon(c,gia,kho){const k=c.l==="cafe"?co(c,gia)&&kho?.["cà phê"]:kieu(c,gia)==="mon"&&kho?.[c.nhan];return k?k[[...c.id].reduce((a,x)=>(a*31+x.charCodeAt())>>>0,7)%k.length]:null}
 export function loc(ds,gia,{o,coGia,nhan,kieu:kl,q,vt,xep,diem,nho,truoc}={}){
   const k=kd(q);let r=ds.filter(c=>(!coGia||co(c,gia))&&(!nhan||c.nhan===nhan)&&(!kl||kieu(c,gia)===kl)&&(!nho||truoc?.has(c))&&(!o||c.q===o)&&(!k||khop(c,k)));
   const p=c=>co(c,gia)?gia[c.g].gia:Infinity,d=c=>vt?xa(c,vt):0;
