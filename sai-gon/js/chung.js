@@ -10,7 +10,7 @@ export const khiDoi=f=>nghe.add(f);
 const bao=id=>nghe.forEach(f=>f(id));
 const may=()=>g.may||(g.may=crypto.randomUUID?.()||[8,4,4,4,12].map(n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>(x&15).toString(16)).join("")).join("-"));
 export const so=id=>{const t=bang[id];return t&&t[0]+t[1]+t[2]>0?t:null};
-async function goi(p,d){const r=await fetch(CAUHINH.mayChu+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d),keepalive:true});if(r.ok)return r.json();throw Object.assign(Error(p+" "+r.status),{ma:r.status})}
+export async function goi(p,d){const r=await fetch(CAUHINH.mayChu+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d),keepalive:true});if(r.ok)return r.json();throw Object.assign(Error(p+" "+r.status),{ma:r.status})}
 export async function nap(){if(!co)return;try{const r=await fetch(CAUHINH.mayChu+"/diem");if(r.ok){bang=await r.json();bao()}}catch{}}
 // Turnstile chỉ tải khi chấm lần đầu, và chỉ hiện ô khi Cloudflare nghi là máy tự bấm
 let ts;const taiTs=()=>ts||(ts=new Promise((x,y)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.onload=()=>x(window.turnstile);s.onerror=()=>{ts=null;s.remove();y(Error("turnstile"))};document.head.append(s)}));

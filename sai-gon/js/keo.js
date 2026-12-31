@@ -1,7 +1,8 @@
 // Lên kèo: màn đặt kèo ở trang chủ và ba vé được gắp ra.
 import {LOAI} from "./cauhinh.js";
 import * as L from "./logic.js";
-import {banThan,sach,MAC} from "./nhanvat.js";
+import {banThan,sach,MAC,CHAM,matCham} from "./nhanvat.js";
+import {moNv,ketQua} from "./nhom.js";
 import {tem} from "./tem.js";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const TO=[1e5,15e4,2e5,3e5,5e5],DONG=10;
@@ -19,3 +20,13 @@ export function man(k,gia,{n,b,ct,hinh,tha}){const p=k.map(c=>L.donGia(gia[c.l][
  <div class="kduong">${k.map((c,i)=>{const h=hinh(c),x=c.nhan||(c._kieu==="buf"?"buffet":LOAI[c.l].ten);return`${i?`<span class="kkm">${L.km(L.xa(k[i-1],c))}</span>`:""}<article class="kve${tha===true||tha===i?" tha":""}" style="--m:${LOAI[c.l].mau};--t:${tha===true?i*.2:0}s"><a class="khinh" href="#/cho/${c.id}" tabindex="-1" aria-hidden="true">${h||tem(c.l)}</a><div class="kchu"><a href="#/cho/${c.id}"><b>${esc(c.t)}</b><span>${esc(x[0].toUpperCase()+x.slice(1))}, ${esc(c.q)}</span></a><button data-doive="${i}">Đổi chỗ khác<span class="an"> thay ${esc(c.t)}</span></button></div><em>${gia[c.l][c.g].tu&&p[i]?"<small>từ</small>":""}${p[i]?L.gon(p[i]):"0đ"}</em></article>`}).join("")}</div>
  <p class="kghi">Xem giờ mở cửa trước khi đi.${cu?" Vé phim đang tính giá ngày thường.":""} <a href="${esc(L.chiDuongKeo(k))}" target="_blank" rel="noopener">Đường đi cả ba chỗ</a></p>
  <div class="kchan"><button class="nut" data-gaplai>Gắp lại hết</button><button class="nut chinh" data-ruke>Rủ cả nhóm</button></div>`}
+// ---- phòng bình chọn
+const TRALOI=[[3,"Đi liền"],[2,"Sao cũng được"],[1,"Bận rồi"]];
+export function phong(k,gia,{ct,hinh}){const p=k.map(c=>L.donGia(gia[c.l][c.g],ct)),tu=k.some(c=>gia[c.l][c.g].tu);return`<div class="kba">${k.map((c,i)=>`<a href="#/cho/${c.id}" style="--m:${LOAI[c.l].mau}"><span class="khinh">${hinh(c)||tem(c.l)}</span><b>${esc(c.t)}</b><em>${gia[c.l][c.g].tu&&p[i]?"<small>từ</small>":""}${p[i]?L.gon(p[i]):"0đ"}</em></a>`).join("")}</div>
+ <p class="kmoi"><strong>${L.tien(p.reduce((a,b)=>a+b,0))}</strong> mỗi đứa${tu?", mức thấp nhất":""}</p><div id="knhom"><p class="kcho" role="status">Đang xem ai đi…</p></div>`}
+export function phieu(ds,n,{doiY,loi,duong}){if(!ds)return`<div class="kcho"><p role="status">${loi?"Chưa tải được phiếu. Kiểm tra mạng rồi thử lại.":"Đang xem ai đi…"}</p><button class="nut chinh" data-napphieu>Thử lại</button></div>`;
+ const q=ketQua(ds,n),toi=ds.find(x=>x[2]),hoi=!toi||doiY,ten=v=>TRALOI.find(x=>x[0]===v)[1];
+ const t=q.kq==="chot"?"Chốt kèo!":q.kq==="toang"?"Kèo toang!":hoi?"Đi không?":`Chờ ${q.con} đứa`;
+ return`<h2 class="${q.kq}" role="status">${t}</h2><ul class="kmat${q.N>6?" nho":""}">${ds.map(x=>`<li style="--k:${CHAM[x[0]].mau}"${x[2]?' class="kminh"':""}><i role="img" aria-label="${x[2]?"Bạn: ":""}${ten(x[0])}">${matCham(moNv(x[1]),x[0])}</i>${x[2]?"<span>Bạn</span>":""}</li>`).join("")}${Array.from({length:q.con},(_,i)=>`<li class="cho2"><i ${i?'aria-hidden="true"':`role="img" aria-label="Còn ${q.con} người chưa trả lời"`}>?</i></li>`).join("")}</ul>
+ ${hoi?`<div class="kbau" role="group" aria-label="${q.kq==="chot"?"Bạn đi không?":"Đi không?"}">${TRALOI.map(([v,c])=>`<button data-bau="${v}" aria-pressed="${toi?.[0]===v}" style="--k:${CHAM[v].mau}">${matCham(BAN[0],v)}<b>${c}</b></button>`).join("")}</div>`
+  :`<p class="kdoi">Bạn chọn ${ten(toi[0])}. <button data-doiy>Đổi ý</button><a href="#/nhanvat">Đổi mặt</a></p><div class="kchan">${q.kq==="chot"?`<button class="nut" data-guilai>Gửi lại link</button><a class="nut chinh" href="${esc(duong)}" target="_blank" rel="noopener">Chỉ đường</a>`:q.kq==="toang"?`<button class="nut" data-guilai>Gửi lại link</button><a class="nut chinh" href="#/">Lên kèo khác</a>`:`<a class="nut" href="#/">Kèo khác</a><button class="nut chinh" data-guilai>Gửi lại link</button>`}</div>`}`}
