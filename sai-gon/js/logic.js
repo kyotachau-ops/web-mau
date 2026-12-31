@@ -99,6 +99,13 @@ export function docDen(buf,khung,MA){const v=new DataView(buf),n=buf.byteLength/
 // ---- lên kèo: một chỗ chơi hoặc rạp, một quán ăn, một quán cà phê. Hai chặng liền nhau không quá 2 km, tổng không quá b.
 export const KEO_KM=2;
 export const tongKeo=(k,gia,ct)=>k.reduce((s,c)=>s+donGia(gia[c.l][c.g],ct),0);
+// Đoán bên nào rẻ hơn: hai chỗ cùng loại (ăn uống thì cùng món), giá đều chắc chắn, chênh từ 15% trở lên.
+export function capDuoc(a,b,ga,gb,ct){if(!a||!b||a.l!==b.l||ga?.gia==null||gb?.gia==null||ga.tu||gb.tu||(a.nhom||a.t)===(b.nhom||b.t))return false;
+  if(a.l==="an"&&(!!ga.buffet!==!!gb.buffet||!ga.buffet&&a.nhan!==b.nhan))return false;const c=ctChung(a.l,ga,gb,ct),x=donGia(ga,c),y=donGia(gb,c);return Math.abs(x-y)>=Math.max(x,y)*.15&&x!==y}
+export function capNgau(J,{ct,cu=new Set,ngau=Math.random}={}){const chon=d=>d[Math.floor(ngau()*d.length)];
+  for(let lan=0;lan<300;lan++){const l=chon(["an","an","an","choi","choi","phim","phim","cafe"]),{cho,gia}=J[l],ds=J[l].doan||(J[l].doan=cho.filter(c=>co(c,gia)&&!gia[c.g].tu)),a=chon(ds);if(!a)continue;
+    const ga=gia[a.g],b=chon(ds.filter(b=>capDuoc(a,b,ga,gia[b.g],ct)));if(b&&(lan>200||!cu.has(a.t+b.t)&&!cu.has(b.t+a.t)))return[a,b]}
+  return null}
 // J: {an,cafe,choi,phim} mỗi loại {cho,gia}. o: điểm muốn đi quanh. giu: ba ô, ô trống là chỗ cần tìm mới. bo: không được chọn. cu: vừa hiện, nên tránh. hop: chỗ ưu tiên.
 export function ghepKeo(J,{b,ct,o,giu=[],bo=new Set,cu=new Set,hop=new Set,ngau=Math.random}){
   const gia={},gc=new Map,cua=l=>{gia[l]=J[l].gia;return J[l].cho.filter(c=>{if(!co(c,J[l].gia)||ct&&thieuCT(l,J[l].gia[c.g])||bo.has(c.id))return false;const p=donGia(J[l].gia[c.g],ct);gc.set(c,p);return p<=b})};

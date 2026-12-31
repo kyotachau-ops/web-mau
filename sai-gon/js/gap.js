@@ -25,6 +25,8 @@ const may=ds=>`<svg class="may1" viewBox="0 0 400 462" preserveAspectRatio="xMid
 ${p("M4 4H396L390 66H10Z","#ffd21f",6)}<g fill="#fff" stroke="${M}" stroke-width="2.500" class="bong">${den}</g><text x="200" y="48" text-anchor="middle" font-family="C" font-size="31" letter-spacing="1.500" fill="${M}">Hôm nay đi đâu?</text>
 <path d="M16 352H384" stroke="${M}" stroke-width="6"/>${p("M30 368H112V446H30Z","#2b2844",6)}<g class="cua">${p("M38 375H104V424H38Z","#7ec8ff",4)}<path d="M50 416L66 382H76L60 416Z" fill="#fff" opacity=".6"/></g>
 ${p("M134 392H238L250 436H122Z","#ffc61a",5)}<g class="can">${p("M160 408L160 372","none",9)}<circle cx="160" cy="366" r="12" fill="#1f7ae0" stroke="${M}" stroke-width="5"/></g><ellipse cx="160" cy="411" rx="15" ry="6" fill="${M}"/><ellipse class="num" cx="212" cy="411" rx="17" ry="10" fill="#ee2c1c" stroke="${M}" stroke-width="5"/></svg>`;
+// Máy đứng chờ trong lúc hỏi ba câu, càng lia qua lại bằng CSS
+export const cho=(ds,hoi)=>`<div class="san gapsan" aria-hidden="true">${may(ds).replace(/<g data-con="(\d+)">/g,(_,i)=>`<g transform="translate(${CHO(ds.length)[i]})">`)}</div><div class="do hoi">${hoi}</div>`;
 export const html=(ds,moTa)=>`<div class="san gapsan">${may(ds)}<div class="trungqua" aria-hidden="true"></div><div class="canh" aria-hidden="true"></div></div><div class="do gapdo" aria-live="polite">${moTa}</div>`;
 // o: {mat(tam) vẽ mặt nhân vật, trung(i) báo con đã gắp, het() khi hết thú}
 export function song(tam,ds,o){const $=s=>tam.querySelector(s),svg=$(".may1"),cang=$(".cang"),dau=$(".dau2"),mt=$(".mong.t"),ms=$(".mong.s"),day=$(".day"),day2=$(".day2"),can=$(".can"),cua=$(".cua");
