@@ -26,9 +26,10 @@ async function gui1(){
     if(g.hang[id]===p){delete g.hang[id];ghi()}}}
 export function day(cho=0){if(!co)return;clearTimeout(hen);hen=setTimeout(()=>{if(dangGui)return dangGui.then(()=>day());dangGui=gui1().catch(e=>console.warn("Chưa gửi được điểm:",e.message)).finally(()=>dangGui=null).then(()=>{})},cho)}
 // Chờ một nhịp vì người ta hay trả lời thêm câu giá ngay sau khi chọn mặt
-export function gui(id,x){if(!bat())return;g.hang[id]=x?.cham?{cham:x.cham,...(x.gia?{gia:x.gia,luc:x.luc}:{})}:0;ghi();day(1600)}
+const goiPhieu=x=>x?.cham||x?.gia?{...(x.cham?{cham:x.cham}:{}),...(x.gia?{gia:x.gia,luc:x.luc}:{})}:null;
+export function gui(id,x){if(!bat())return;g.hang[id]=goiPhieu(x)||0;ghi();day(1600)}
 function rut(){const m=g.may;g.hang={};g.may=g.ve=undefined;if(m)g.xoa=m;ghi();day()}
-export function doi(di){g.tat=!g.tat;if(g.tat)rut();else{for(const x of di)if(x.cham)g.hang[x.id]={cham:x.cham,...(x.gia?{gia:x.gia,luc:x.luc}:{})};ghi();day()}return!g.tat}
+export function doi(di){g.tat=!g.tat;if(g.tat)rut();else{for(const x of di)if(goiPhieu(x))g.hang[x.id]=goiPhieu(x);ghi();day()}return!g.tat}
 export function xoaHet(){if(co)rut()}
 export function dem(k){if(co)goi("/dem",{k}).catch(()=>{})}
 export function song(){if(!co)return;nap();if(Object.keys(g.hang).length||g.xoa)day(2500);addEventListener("online",()=>{nap();day(800)});
