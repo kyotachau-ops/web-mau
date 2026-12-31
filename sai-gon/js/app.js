@@ -8,11 +8,12 @@ import * as N from "./nhanvat.js";
 import * as T from "./taonv.js";
 import {tem} from "./tem.js";
 import * as GAP from "./gap.js";
+import * as KEO from "./keo.js";
 const $=(s,g=document)=>g.querySelector(s),$$=(s,g=document)=>[...g.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tam=$("#tam"),dau=$("#dau"),rong=matchMedia("(min-width:900px)");
 // ---- trạng thái chung
-const S={vt:null,ct:L.cuoiTuan(new Date()),sl:{an:2,cafe:2,phim:2,choi:2,gym:1,hoc:1},loc:{},danhSach:false,hoi:{},map:null,dang:null,lan:0};
+const S={vt:null,ct:L.cuoiTuan(new Date()),sl:{an:2,cafe:2,phim:2,choi:2,gym:1,hoc:1},loc:{},danhSach:false,hoi:{},keo:{n:4,b:2e5,khu:""},map:null,dang:null,lan:0};
 const ngayVN=n=>n.split("-").reverse().join("/");
 const mien=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch{return""}};
 const an=u=>/^https?:\/\//.test(u||"")?u:"";
@@ -43,7 +44,7 @@ function anh(c,to=true){
   return ""}
 let hen;function bao(t,nut,viec,lau){const b=$("#bao");b.innerHTML=esc(t)+(nut?`<button>${esc(nut)}</button>`:"");if(nut)b.lastChild.onclick=()=>{b.className="";viec()};b.className="hien";clearTimeout(hen);hen=setTimeout(()=>b.className="",lau||(nut?6000:2800))}
 // Điện thoại: tên màn hình nằm trên đầu. Máy tính: đầu trang là thanh menu, tên màn hình nằm trong khung bên trái.
-const MENU=[["","Khám phá",TAB.nha,"Trang chủ"],["so","So sánh",TAB.so],["chon","Chọn giúp tôi",TAB.chon,"Chọn giúp"],["toi","Của tôi","mat"]];
+const MENU=[["","Lên kèo",TAB.nha],["so","So sánh",TAB.so],["chon","Chọn giúp tôi",TAB.chon,"Chọn giúp"],["toi","Của tôi","mat"]];
 const nv=()=>N.sach(K.toi.nv),mat=()=>N.banThan({...nv(),ban:0},"50 20 300 330");
 const nutToi=()=>`<a class="tron mat" data-den href="#/${K.toi.nv?"toi":"nhanvat"}" aria-label="${K.toi.nv?"Của tôi":"Tạo nhân vật của bạn"}">${mat()}</a>`;
 const dem=()=>N.demDi(K.toi.di,DAU);
@@ -66,13 +67,23 @@ async function napDaDi(){S.daDi=(await Promise.all(K.toi.di.map(x=>K.cho(x.id).c
 // ---- màn hình
 const M={};
 M[""]=async()=>{const t=await K.tt(),lan=S.lan,cu=S.cuonNha;dauTrang();const cg=Object.values(t.loai).reduce((a,b)=>a+b.coGia,0);
-  tamHien(NHA.html(t,cg),"tn");NHA.song(tam,S,{cai}).then(()=>{if(cu&&S.lan===lan)tam.scrollTop=cu});
-  mapLam(m=>{m.loai(null);m.chon(null);m.bay({center:[106.7035,10.7765],zoom:rong.matches?14.9:14.8,pitch:rong.matches?74:78,chan:rong.matches?0:172,bearing:-52},S.lan>1?1500:0);
-    m.trang(false);dungO(m,S.vt||{x:106.7035,y:10.7765},K.toi.nv?"Đi đâu đây?":"Chạm vào mình để đổi dáng!");
-    setTimeout(()=>{if(S.lan===lan&&tam.scrollTop<innerHeight*.7)m.troi()},S.lan>1?1700:300);
-    Promise.all(["phim","choi","an"].map(K.nap)).then(js=>{if(S.lan===lan)m.hon(js.flatMap(j=>j.cho.filter(giaCo)),c=>p1(c)===0?"0đ":L.gon(p1(c)))}).catch(()=>{})})};
-// Trang chủ cuộn qua khỏi bản đồ thì cho bản đồ nghỉ, đỡ hao pin
-tam.addEventListener("scroll",()=>{if(S.dang!=="")return;const y=tam.scrollTop,xa=y>innerHeight*.9;dau.classList.toggle("dacdau",y>40);S.cuonNha=y;if(xa!==S.nghi){S.nghi=xa;xa?S.map?.dung():S.map?.troi()}},{passive:true});
+  tamHien(KEO.hero(S.keo,K.toi.nv,[...t.quan].sort((a,b)=>a.localeCompare(b,"vi",{numeric:true})))+NHA.html(t,cg),"tn");NHA.song(tam,S,{cai}).then(()=>{if(cu&&S.lan===lan)tam.scrollTop=cu});napKeo().catch(()=>{})};
+// ---- lên kèo
+const napKeo=()=>Promise.all(["an","cafe","choi","phim"].map(K.nap)).then(([an,cafe,choi,phim])=>({an,cafe,choi,phim}));
+const giaKeo=J=>({an:J.an.gia,cafe:J.cafe.gia,choi:J.choi.gia,phim:J.phim.gia});
+async function ghep(them={}){const J=await napKeo();await S.hoiAnh;const q=S.keo.khu,ds=J.an.cho.filter(c=>c.q===q),nho=J.an.nho||(J.an.nho=L.quanNho(J.an.cho,J.an.gia));
+  const o=q==="gan"?S.vt:ds.length?{x:ds.reduce((a,c)=>a+c.x,0)/ds.length,y:ds.reduce((a,c)=>a+c.y,0)/ds.length}:null;
+  return L.ghepKeo(J,{b:S.keo.b,ct:S.ct,o,bo:new Set([...K.toi.di.filter(x=>x.cham===1).map(x=>x.id),...(them.bo||[])]),cu:S.keoCu||new Set,hop:new Set([...nho,...J.choi.cho.filter(c=>S.anh?.[c.id])]),giu:them.giu||[]})}
+const duongKeo=k=>`#/keo/${k.map(c=>c.id).join("-")}/${S.keo.n}/${S.keo.b}`;
+const nhoKeo=k=>{S.keoCu=new Set([...(S.keoCu||[]),...k.map(c=>c.id)].slice(-18))};
+async function lenKeo(nut){if(nut)nut.disabled=true;try{const k=await ghep();if(!k)return bao("Chưa ghép được kèo nào. Thử tăng tiền một chút.");nhoKeo(k);C.dem("keo");S.tha=true;if(S.dang==="keo"){history.replaceState(null,"",duongKeo(k));await di()}else location.hash=duongKeo(k)}catch{bao("Chưa tải được dữ liệu. Kiểm tra mạng rồi thử lại.")}finally{if(nut)nut.disabled=false}}
+M.keo=async(ids,n,b)=>{const d=L.docKeo(ids,n,b);if(!d)return khongCo();const lan=S.lan,J=await napKeo();await S.hoiAnh;const k=d.id.map((id,i)=>(i===1?J.an:i===2?J.cafe:id[0]==="v"?J.choi:J.phim).theo.get(id));if(k.some(c=>!c||p1(c)==null))return khongCo();if(S.lan!==lan)return;
+  S.keo.n=d.n;if(d.b)S.keo.b=d.b;S.kq=k;S.lop="trangkeo";dauTrang("Kèo này nè","","#/");S.td="";document.title=`Kèo ${k.map(c=>c.t).join(", ")}`;const tha=S.tha;S.tha=null;
+  tamHien(KEO.man(k,giaKeo(J),{n:d.n,b:d.b,ct:S.ct,hinh:hinhThe,tha}),"keo")};
+async function doiVe(i){const g=S.kq.map((c,j)=>j===i?null:c),k=await ghep({giu:g,bo:[S.kq[i].id]});if(!k)return bao("Quanh đây hết chỗ vừa túi tiền");nhoKeo(k);S.tha=i;history.replaceState(null,"",duongKeo(k));const y=tam.scrollTop;await di();tam.scrollTop=y;$(`[data-doive="${i}"]`,tam)?.focus({preventScroll:true})}
+function datKeo(d){const k=S.keo;if(d.kn){k.n=Math.max(1,Math.min(KEO.DONG,k.n+ +d.kn));$(".kdem output",tam).textContent=k.n+" người";$('[data-kn="-1"]',tam).disabled=k.n<2;$('[data-kn="1"]',tam).disabled=k.n>=KEO.DONG;const b=$(".kban",tam),cu=b.children.length;b.className="kban b"+Math.min(6,k.n);b.innerHTML=KEO.nhom(k.n,K.toi.nv);if(+d.kn>0&&b.children.length>cu)b.lastChild.classList.add("nhay2")}
+  else{k.b=+d.kb;$$("[data-kb]",tam).forEach(x=>x.setAttribute("aria-pressed",+x.dataset.kb===k.b))}}
+tam.addEventListener("scroll",()=>{if(S.dang!=="")return;S.cuonNha=tam.scrollTop;dau.classList.toggle("dacdau",tam.scrollTop>40)},{passive:true});
 let hoiCai;addEventListener("beforeinstallprompt",e=>{e.preventDefault();hoiCai=e});
 function cai(){if(hoiCai){hoiCai.prompt();hoiCai=null;return}bao(/iphone|ipad/i.test(navigator.userAgent)?"Bấm nút Chia sẻ của Safari, rồi chọn Thêm vào MH chính":rong.matches?"Mở trang này trên điện thoại, vào menu trình duyệt, chọn Thêm vào màn hình chính":"Mở menu của trình duyệt, chọn Thêm vào màn hình chính",null,null,6000)}
 async function manLoai(l){const j=await K.nap(l),o=S.loc[l]||(S.loc[l]={coGia:true}),cf=LOAI[l];
@@ -193,7 +204,7 @@ M.tim=async()=>{dauTrang("Tìm","","#/");tamHien(`<label class="oTim">${NUT.tim}
 M.nguon=async()=>{const t=await K.tt();dauTrang("Giá lấy từ đâu?","","#/");const cg=Object.values(t.loai).reduce((a,b)=>a+b.coGia,0);
   tamHien(`<div class="bai"><p>Mỗi giá trên vé đều có đường dẫn tới trang đã đọc và ngày đọc. Lần kiểm tra gần nhất: ${ngayVN(t.ngay)}. <a href="#/hoikho">Câu hỏi khó</a></p>
   <ul class="can"><li>${cg.toLocaleString("de-DE")} trên ${t.tong.toLocaleString("de-DE")} chỗ đã có giá. Chỗ còn lại ghi "Chưa có giá", không đoán.</li><li>Giá chuỗi áp dụng chung cho mọi chi nhánh, từng nơi có thể lệch.</li><li>Không ai trả tiền để lên trước. Lúc mới mở, quán nhỏ và chỗ chơi có ảnh đứng đầu, rồi tới các chuỗi. Bấm lọc thì xếp theo giá${C.co?", khoảng cách hoặc điểm người dùng chấm":" hoặc khoảng cách"}.</li><li>Quán có thể đã dọn hoặc đóng cửa. Nên xem lại trên Google Maps trước khi đi xa.</li></ul>
-  ${C.co?`<h2>Đáng đi trước tính sao?</h2><ul class="can"><li>Đủ ${L.DU} người chấm mới được xếp hạng.</li><li>Đi lại liền được 1 điểm, Cũng được nửa điểm, Thôi khỏi 0 điểm, rồi chia trung bình.</li><li>Mỗi chỗ cộng sẵn ${L.DU} phiếu ở mức giữa, để chỗ ít người chấm không nhảy lên đầu.</li><li>Không xóa phiếu chê. Mỗi máy chỉ có một phiếu cho mỗi chỗ, nhưng người có nhiều máy vẫn chấm được nhiều lần.</li></ul>`:""}<h2>Quyền riêng tư</h2><p>${C.co?`Không cần tài khoản. Chỗ bạn lưu và chỗ đã đi chỉ nằm trên máy bạn. Điểm bạn chấm và câu trả lời về giá được gửi tới máy chủ Cloudflare để cộng chung, kèm một mã ngẫu nhiên của máy. Máy chủ không lưu tên, vị trí hay địa chỉ mạng của bạn. Lần chấm đầu, Cloudflare kiểm tra bạn là người thật. Trang cũng đếm số lượt vào và số lần bấm Chỉ đường mỗi ngày.</p><p>${C.bat()?"Điểm của bạn đang được cộng chung.":"Bạn đang tắt cộng chung."} <button class="doicho" data-gop>${C.bat()?"Rút hết điểm của tôi":"Cộng vào điểm chung"}</button></p><p>`:"Không cần tài khoản. Chỗ bạn lưu, chỗ đã đi và điểm bạn chấm chỉ nằm trên máy bạn."} Vị trí chỉ dùng để tính khoảng cách ngay trên máy, không lưu và không gửi đi.${CAUHINH.demNguoiXem?" Trang đếm số lượt xem bằng GoatCounter, không dùng cookie.":C.co?" Trang không dùng cookie.":" Trang không dùng cookie và không theo dõi."} Ảnh phòng gym tải từ YouTube, nên YouTube biết bạn đã mở ảnh đó.</p>
+  ${C.co?`<h2>Đáng đi trước tính sao?</h2><ul class="can"><li>Đủ ${L.DU} người chấm mới được xếp hạng.</li><li>Đi lại liền được 1 điểm, Cũng được nửa điểm, Thôi khỏi 0 điểm, rồi chia trung bình.</li><li>Mỗi chỗ cộng sẵn ${L.DU} phiếu ở mức giữa, để chỗ ít người chấm không nhảy lên đầu.</li><li>Không xóa phiếu chê. Mỗi máy chỉ có một phiếu cho mỗi chỗ, nhưng người có nhiều máy vẫn chấm được nhiều lần.</li></ul>`:""}<h2>Quyền riêng tư</h2><p>${C.co?`Không cần tài khoản. Chỗ bạn lưu và chỗ đã đi chỉ nằm trên máy bạn. Điểm bạn chấm và câu trả lời về giá được gửi tới máy chủ Cloudflare để cộng chung, kèm một mã ngẫu nhiên của máy. Máy chủ không lưu tên, vị trí hay địa chỉ mạng của bạn. Lần chấm đầu, Cloudflare kiểm tra bạn là người thật. Trang cũng đếm số lượt vào và số lần bấm Chỉ đường, Lên kèo và Rủ cả nhóm mỗi ngày.</p><p>${C.bat()?"Điểm của bạn đang được cộng chung.":"Bạn đang tắt cộng chung."} <button class="doicho" data-gop>${C.bat()?"Rút hết điểm của tôi":"Cộng vào điểm chung"}</button></p><p>`:"Không cần tài khoản. Chỗ bạn lưu, chỗ đã đi và điểm bạn chấm chỉ nằm trên máy bạn."} Vị trí chỉ dùng để tính khoảng cách ngay trên máy, không lưu và không gửi đi.${CAUHINH.demNguoiXem?" Trang đếm số lượt xem bằng GoatCounter, không dùng cookie.":C.co?" Trang không dùng cookie.":" Trang không dùng cookie và không theo dõi."} Ảnh phòng gym tải từ YouTube, nên YouTube biết bạn đã mở ảnh đó.</p>
   <h2>Dữ liệu và bản quyền</h2><ul><li>Vị trí: <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>, giấy phép CDLA Permissive 2.0 và Apache 2.0</li><li>Bản đồ: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL, đóng gói bởi <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a></li><li>Vẽ bản đồ: <a href="lib/maplibre-LICENSE.txt">MapLibre GL JS</a>, PMTiles, giấy phép BSD</li><li>Ảnh: tên tác giả, năm chụp và giấy phép ghi trên từng ảnh, bấm vào để xem ảnh gốc. Ảnh đã được thu nhỏ</li></ul>
   <h2>Bảng giá đọc nhanh</h2><p><a href="gia/rap-phim/">Rạp phim</a>, <a href="gia/ca-phe/">cà phê</a>, <a href="gia/mon-binh-dan/">cơm, phở, gà rán</a>, <a href="gia/buffet/">buffet</a>, <a href="gia/vui-choi/">chỗ chơi</a>, <a href="gia/phong-gym/">phòng gym</a>, <a href="gia/hoc-tieng/">học tiếng</a></p>
   ${CAUHINH.trangFacebook?`<a class="nut chinh" href="${fb("Tôi là chủ một chỗ trên bản đồ: ")}" target="_blank" rel="noopener">Đây là chỗ của tôi</a>`:""}<button class="nut" data-offline>Tải bản đồ để dùng khi mất mạng (17 MB)</button></div>`,"dac day")};
@@ -210,7 +221,7 @@ M.hoikho=async()=>{const js=await Promise.all(THU_TU.map(K.nap)),n={chinh:0,ba:0
   <a class="nut chinh" href="#/cho/v1772cc0">Xem thử một chỗ</a></div>`,"dac day")};
 function khongCo(){dauTrang("Không thấy chỗ này","","#/");tamHien(`<div class="trong"><p>Đường dẫn này cũ hoặc bị thiếu chữ.</p><a class="nut chinh" href="#/">Về trang đầu</a></div>`,"dac")}
 // ---- điều hướng
-async function di(){let h=location.hash.replace(/^#\/?/,"");try{h=decodeURIComponent(h)}catch{h="?"}const p=h.split("/"),k=p[0],cua=Object.hasOwn;S.dang=k;const lan=++S.lan;S.lop=(k===""?"trangnha ":k==="nhanvat"?"taonv ":"")+(["","toi","chon","so"].includes(k)&&!p[1]?"cotab":"");S.nghi=false;S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();if(k!=="toi"&&S.map)S.map.trang(false);
+async function di(){let h=location.hash.replace(/^#\/?/,"");try{h=decodeURIComponent(h)}catch{h="?"}const p=h.split("/"),k=p[0],cua=Object.hasOwn;S.dang=k;const lan=++S.lan;S.lop=(k===""?"trangnha ":k==="nhanvat"?"taonv ":"")+(["","toi","chon","so"].includes(k)&&!p[1]?"cotab":"");S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();if(k!=="toi"&&S.map)S.map.trang(false);
   const cham=setTimeout(()=>{if(S.lan===lan&&S.daVe!==lan)tamHien(`<div class="trong" role="status"><p>Đang mở…</p></div>`,"dac")},500);
   try{const f=cua(LOAI,k)?()=>manLoai(k):cua(M,k)?()=>M[k](...p.slice(1)):khongCo;await f();clearTimeout(cham);if(S.lan!==lan)return;if(lan>1&&k!=="tim")tam.focus({preventScroll:true})}
   catch(e){clearTimeout(cham);if(S.lan!==lan)return;console.warn(e);dauTrang("Mất kết nối","","#/");tamHien(`<div class="trong"><p>Chưa tải được dữ liệu. Kiểm tra mạng rồi thử lại.</p><button class="nut chinh" data-lai>Thử lại</button></div>`,"dac")}}
@@ -242,6 +253,10 @@ document.addEventListener("click",async e=>{if(e.target.closest("a.nut.chinh[hre
   else if(d.cham){const lan1=!K.diem(d.id);if(/Xem bản đồ/.test($("#bao").textContent))$("#bao").className="";K.ghiDi(d.id,{cham:+d.cham});C.gui(d.id,K.daDi(d.id));if(!lan1&&S.sua===d.id&&!$("#hoigia"))S.sua=null;S.veLai();S.nguoi?.();($(".cham [data-giadung]",tam)||$(".cham [data-sua]",tam))?.focus({preventScroll:true});$(".cham",tam).scrollIntoView({block:"nearest"});if($(".cham.xong"))bao("Đã chấm")}
   else if(d.giadung){const c=await K.cho(d.id);K.ghiDi(d.id,{gia:d.giadung,luc:p1(c)});C.gui(d.id,K.daDi(d.id));S.sua=null;S.veLai();$(".cham [data-sua]",tam)?.focus({preventScroll:true});bao(C.bat()?"Đã chấm, cảm ơn bạn":"Đã chấm, lưu trên máy này")}
   else if(d.sua){S.sua=d.sua;S.veLai();$(".cham [data-cham]",tam)?.focus({preventScroll:true})}
+  else if(d.kn||d.kb)datKeo(d);
+  else if("lenkeo" in d||"gaplai" in d)lenKeo(n);
+  else if(d.doive){n.disabled=true;await doiVe(+d.doive).catch(()=>bao("Chưa đổi được. Thử lại nhé."));n.disabled=false}
+  else if("ruke" in d){C.dem("ruke");const k=S.kq,t=L.tien(k.reduce((a,c)=>a+p1(c),0));guiDi("Đi Lần Đầu",`Kèo nè: ${k.map(c=>c.t).join(", ")}. Mỗi đứa ${t}. Đi không?`,duongKeo(k).slice(2))}
   else if("gop" in d){bao(C.doi(K.toi.di)?"Từ giờ điểm của bạn được cộng chung":"Đã rút điểm của bạn, chỉ còn trên máy này");S.veLai?S.veLai():di();$("[data-gop]",tam)?.focus({preventScroll:true})}
   else if(d.xepdi){S.xepDi=d.xepdi;S.xepLai?.()}
   else if(d.gui){const c=await K.cho(d.gui),g=giaCo(c);guiDi(c.t,`${c.t}, ${c.q}${g?`: ${p1(c)===0?"vào cửa miễn phí":L.tien(p1(c))+" "+LOAI[c.l].gon}`:""}. Đi không?`,"cho/"+c.id)}
@@ -260,20 +275,21 @@ document.addEventListener("click",async e=>{if(e.target.closest("a.nut.chinh[hre
   else if("cai" in d&&!tam.contains(n))cai();
   else if("offline" in d){if(!navigator.serviceWorker?.controller)return bao("Mở lại trang một lần nữa rồi thử nhé");n.disabled=true;n.textContent="Đang tải bản đồ";navigator.serviceWorker.controller.postMessage("tai-ban-do")}
 });
-document.addEventListener("change",async e=>{if("nap" in(e.target.dataset||{})&&e.target.files[0]){try{K.napBanSao(await e.target.files[0].text());await napDaDi();di();bao("Đã nạp lại")}catch{bao("Tệp này không phải bản sao của Đi Lần Đầu")}}});
+document.addEventListener("change",async e=>{if("khu" in(e.target.dataset||{})){const s=e.target;if(s.value==="gan"&&!S.vt){s.value=S.keo.khu;viTri(()=>{S.keo.khu=s.value="gan"})}else S.keo.khu=s.value;return}if("nap" in(e.target.dataset||{})&&e.target.files[0]){try{K.napBanSao(await e.target.files[0].text());await napDaDi();di();bao("Đã nạp lại")}catch{bao("Tệp này không phải bản sao của Đi Lần Đầu")}}});
 document.addEventListener("error",e=>{const i=e.target;const h=i.tagName==="IMG"&&i.closest(".anhlon");if(!h)return;const k=h.closest("[data-l]");if(k){h.className="anhlon khong";h.innerHTML=tem(k.dataset.l)}else h.remove()},true);
-addEventListener("hashchange",()=>{S.truoc=true;di()});
+addEventListener("hashchange",()=>{S.truoc=true;di();moBanDo()});
 document.addEventListener("keydown",e=>{if(/^Arrow(Left|Right)$/.test(e.key)&&$("[data-gap]"))S.lia?.(e.key==="ArrowLeft"?-1:1);if(e.key==="Escape"&&location.hash.length>2)location.hash="#/"});
 let rs;addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{S.map?.m.resize()},150)});rong.addEventListener("change",()=>di());
 // ---- khởi động: giao diện trước, bản đồ sau
 C.khiDoi(id=>{const m=$("[data-moi]",tam);if(m&&(!id||m.dataset.moi===id))K.cho(m.dataset.moi).then(c=>m.innerHTML=moiNguoi(c));else if(!id&&LOAI[S.dang])S.veLai?.()});C.song();
 S.hoiAnh=Promise.all(["anh","mon"].map(t=>fetch(`anh/${t}.json`).then(r=>r.ok?r.json():{}))).then(([a,m])=>{S.anh=a;S.mon=m;if(["cho","so","tim"].includes(S.dang)||LOAI[S.dang])S.veLai?.()}).catch(()=>{});
-await di();
-(async()=>{try{const t=document.createElement("canvas");if(!(t.getContext("webgl2")))throw Error("không có webgl");
+let daMo=false;
+async function moBanDo(){if(daMo||S.dang===""||S.dang==="keo"||S.dang==="nhanvat")return;daMo=true;try{const t=document.createElement("canvas");if(!(t.getContext("webgl2")))throw Error("không có webgl");
   const[{taoBanDo},b,t2]=await Promise.all([import("./bando.js"),K.den(),K.tt()]);
   const m=taoBanDo($("#ban"),{chamCho:async d=>{if(d.id)return location.hash="#/cho/"+d.id;const j=await K.nap(d.l);if(j.cho[d.i])location.hash="#/cho/"+j.cho[d.i].id},
     sanSang:()=>{S.map=m;if(location.search.includes("dbg"))window.__m=m.m; // cho bài kiểm tra
-    m.den(L.docDen(b,t2.khung,MA));$("#ban").classList.add("len");if(S.cho){mapLam(S.cho);S.cho=null}napDaDi();if(S.vt)m.toiDay(S.vt);document.documentElement.dataset.ban="1"}})}catch(e){console.warn("Không vẽ được bản đồ:",e.message);document.documentElement.dataset.ban="0"}})();
+    m.den(L.docDen(b,t2.khung,MA));$("#ban").classList.add("len");if(S.cho){mapLam(S.cho);S.cho=null}napDaDi();if(S.vt)m.toiDay(S.vt);document.documentElement.dataset.ban="1"}})}catch(e){console.warn("Không vẽ được bản đồ:",e.message);document.documentElement.dataset.ban="0"}}
+await di();moBanDo();
 // Có bản mới: chưa bấm gì thì đổi ngay, đang dùng dở thì mời bấm, không bấm thì đổi lúc rời trang. Không thì lần mở đầu sau mỗi lần cập nhật vẫn chạy bản cũ.
 if(navigator.serviceWorker?.controller){let dung=false,moi=false;addEventListener("pointerdown",()=>dung=true,{once:true,capture:true});addEventListener("keydown",()=>dung=true,{once:true,capture:true});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(moi)return;moi=true;if(!dung)return location.reload();bao("Vừa có giá và ảnh mới","Cập nhật",()=>location.reload(),20000);addEventListener("visibilitychange",()=>{if(document.hidden)location.reload()},{once:true})})}

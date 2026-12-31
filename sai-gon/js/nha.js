@@ -4,16 +4,14 @@ import * as L from "./logic.js";
 import * as K from "./kho.js";
 import {NUT,LOGO} from "./hinh.js";
 import {tem} from "./tem.js";
-import {banThan,sach} from "./nhanvat.js";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const T={i:0,sl:2,bo:0};   // cặp đang so, số người, bộ sưu tập
 export async function capSo(cap,sl,ct){const[A,B]=await Promise.all(cap.id.map(K.cho));if(!A||!B)return null;const a=K.gia(A),b=K.gia(B);if(a?.gia==null||b?.gia==null)return null;const c=L.ctChung(A.l,a,b,ct);return{A,B,a,b,ct:c,ta:L.tong(A.l,A,a,sl,c),tb:L.tong(B.l,B,b,sl,c)}}
-export const html=(t,cg)=>`<section class="hero"><div class="kh"><h1>Hôm nay đi đâu?</h1>
- <a class="otim" href="#/tim">${NUT.tim}<span>Tìm quán, rạp, phòng gym</span><b>Tìm</b></a>
- <div class="luoi">${THU_TU.map(l=>{const a=t.loai[l];return `<a class="o" style="--m:${LOAI[l].mau}" href="#/${l}">${tem(l)}<b>${LOAI[l].ten}</b><span>${a.tu===0?"có miễn phí":"từ "+L.gon(a.tu)}</span></a>`}).join("")}</div>
- <a class="nut chinh" href="#/chon">Chọn giúp tôi</a></div></section>
+export const html=(t,cg)=>`<section class="bo tu"><div class="kh"><h2>Tự tìm chỗ</h2>
+ <a class="otim" href="#/tim">${NUT.tim}<span>Tên quán, món hoặc đường</span><b>Tìm</b></a>
+ <div class="luoi bon4">${THU_TU.slice(0,4).map(l=>{const a=t.loai[l];return `<a class="o" style="--m:${LOAI[l].mau}" href="#/${l}">${tem(l)}<b>${LOAI[l].ten}</b><span>${a.tu===0?"có miễn phí":"từ "+L.gon(a.tu)}</span></a>`}).join("")}</div>
+ <a class="nut chinh" href="#/chon">Chọn giúp tôi</a><p class="phu">Cũng có <a href="#/gym">tập gym</a> và <a href="#/hoc">học tiếng</a></p></div></section>
 <section class="bo qn"><div class="kh"><div class="dongdau"><h2>Quán nhỏ, giá thật</h2><a class="nut chinh" href="#/an" data-nho>Xem quán nhỏ</a></div></div><div class="anhray" id="qn"></div></section>
-<section class="nhom"><div class="kh"><h2>Tạo nhân vật của riêng bạn</h2><a class="nut chinh" href="#/nhanvat">${K.toi.nv?"Đổi dáng nhân vật":"Tạo nhân vật"}</a></div><div class="dam" id="dam" aria-hidden="true"></div></section>
 <section class="thap"><div class="kh"><div class="chu"><h2 id="tc" aria-live="polite">Cùng một buổi, chênh bao nhiêu?</h2><div class="chon" role="group" aria-label="Chọn loại để so">${CAP.map((c,i)=>`<button data-cap="${i}" aria-pressed="${i===0}">${c.ten}</button>`).join("")}</div>
  <div class="hangso"><div class="dem"><button data-nguoi="-1" aria-label="Bớt">−</button><output id="tn"></output><button data-nguoi="1" aria-label="Thêm">+</button></div><a class="nut chinh" href="#/so" id="tl">So hai chỗ này</a></div><p id="tg"></p></div>
  <div class="pho" id="tp"></div></div></section>
@@ -36,12 +34,11 @@ export function song(goc,S,{bao,cai}){const $=s=>goc.querySelector(s);let lan=0;
     $("#qn").innerHTML=Object.values(m).sort((a,b)=>a.g-b.g).map(({c,a,g})=>`<a class="anhthe" href="#/cho/${c.id}"><img src="anh/${esc(a.f)}" alt="" loading="lazy" decoding="async"><small>Ảnh minh họa: ${esc(a.au)}, ${esc(a.lic)}</small><span><b>${esc(c.t)}</b>${esc(c.nhan[0].toUpperCase()+c.nhan.slice(1))}, ${esc(c.q)}</span><em>${L.gon(g)}</em></a>`).join("")+`<a class="anhthe het" href="#/an" data-nho><b>Xem cả ${nho.size} quán nhỏ</b></a>`};
   const mau=async()=>{const c=await K.cho("v1772cc0"),g=K.gia(c);if(!$("#vm"))return;let h="";try{h=new URL(g.nguon).hostname.replace(/^www\./,"")}catch{}
     $("#vm").innerHTML=`<a href="#/cho/${c.id}"><b>${esc(c.t)}</b><span>${esc(c.q)}</span><dl><div><dt>Nguồn</dt><dd>${esc(h)}</dd></div><div><dt>Đọc ngày</dt><dd>${g.ngay.split("-").reverse().join("/")}</dd></div></dl><strong>${L.tien(g.gia)}<small>một vé</small></strong></a>`};
-  goc.onclick=e=>{if(e.target.closest("[data-nho]"))S.loc.an={coGia:true,nho:true};const n=e.target.closest("button");if(!n){if(e.target.closest(".hero")&&!e.target.closest("a,h1"))S.map?.cham(e.clientX,e.clientY);return}const d=n.dataset;
+  goc.onclick=e=>{if(e.target.closest("[data-nho]"))S.loc.an={coGia:true,nho:true};const n=e.target.closest("button");if(!n)return;const d=n.dataset;
     const bam=k=>goc.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute("aria-pressed",b===n));
     if(d.cap){T.i=+d.cap;T.sl=CAP[T.i].sl;bam("cap");thap()}else if(d.nguoi){T.sl=Math.max(1,Math.min(9,T.sl+ +d.nguoi));thap()}else if(d.bo2){T.bo=+d.bo2;bam("bo2");bo()}
     else if("batthu" in d){const x=$("#dn").classList.toggle("bat");n.setAttribute("aria-pressed",x);n.textContent=x?"Xóa màu":"Tô thử"}
     else if("cai" in d)cai()};
-  $("#dam").innerHTML=(K.toi.nv?[sach(K.toi.nv)]:[]).concat([{kieu:0,toc:0,ao:2,mauao:0,mat:0,mieng:1,mu:1},{kieu:3,toc:0,ao:3,mauao:6,mat:3,mieng:0,mu:2,da:0},{kieu:5,toc:5,ao:5,mauao:5,mat:2,mieng:2,da:2},{kieu:1,toc:1,ao:1,mauao:1,mat:1,mieng:1,mu:5,da:1},{kieu:4,toc:4,ao:4,mauao:3,mat:0,mieng:1,da:3,phu:1},{kieu:7,toc:0,ao:0,mauao:2,mat:2,mieng:0,phu:5,da:2}]).slice(0,innerWidth<900?5:6).map(o=>banThan({da:1,mu:0,phu:0,ban:0,xe:0,nen:0,...o})).join("");
   T.i=0;T.sl=CAP[0].sl;T.bo=0;
   const loi=()=>{};   // mất mạng: trang chủ vẫn dùng được, chỉ thiếu khúc này
   return Promise.all([thap().catch(loi),(S.hoiAnh||Promise.resolve()).then(bo).catch(loi),quan().catch(loi),mau().catch(loi)])}
