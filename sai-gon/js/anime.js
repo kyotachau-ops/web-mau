@@ -7,23 +7,23 @@ vec4 L(vec2 d){return texture(anh,v+d/co);}
 float bam(vec2 p){p=mod(p,512.);return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float nh(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bam(i),bam(i+vec2(1.,0.)),f.x),mix(bam(i+vec2(0.,1.)),bam(i+1.),f.x),f.y);}
 float khac(vec3 a,vec3 b){vec3 d=abs(a-b);return max(d.r,max(d.g,d.b));}
-void main(){vec4 c4=L(vec2(0.));vec3 c=c4.rgb;bool tren=c4.a<.985;float y=v.y*co.y,xa=clamp((chan-y)/(co.y*.42),0.,1.);
+void main(){vec4 c4=L(vec2(0.));vec3 c=c4.rgb;bool tren=c4.a<.972,phang=!tren&&c4.a<.996;float y=v.y*co.y,xa=clamp((chan-y)/(co.y*.42),0.,1.);
  bool bau=!tren&&y>chan-co.y*.08&&distance(c,troi)<.035;
  float w=net*mix(.55,1.,xa);
  vec4 l1=L(vec2(w,0.)),l2=L(vec2(0.,w)),l3=L(vec2(w,w)*.7),l4=L(vec2(w,-w)*.7);
  float ea=max(max(abs(c4.a-l1.a),abs(c4.a-l2.a)),max(abs(c4.a-l3.a),abs(c4.a-l4.a))),e=tren?0.:max(max(khac(c,l1.rgb),khac(c,l2.rgb)),max(khac(c,l3.rgb),khac(c,l4.rgb)));
   // chỗ nhà li ti dày đặc thì nét nhạt đi, nếu không cả khu thành một mảng tối
  float day4=0.;if(tren&&nhe<.5){float r=w*2.6;day4=(step(.03,abs(c4.a-L(vec2(r,0.)).a))+step(.03,abs(c4.a-L(vec2(-r,0.)).a))+step(.03,abs(c4.a-L(vec2(0.,r)).a))+step(.03,abs(c4.a-L(vec2(0.,-r)).a)))*.25;}
- float muc=max(smoothstep(.02,.05,ea)*mix(.34,.86,dam)*mix(1.,.34,smoothstep(.45,1.,day4)),smoothstep(.16,.30,e)*.62)*smoothstep(.04,.62,xa)*dam;vec3 goc_=c;
+ float muc=max(smoothstep(.02,.05,ea)*mix(.34,.86,dam)*mix(1.,.34,smoothstep(.45,1.,day4)),smoothstep(.16,.30,e)*(phang?.30:.62))*smoothstep(.04,.62,xa)*dam;vec3 goc_=c;
  // mặt đất: suy ngược điểm ảnh ra mét để cỏ, nước, nhựa đường có chất liệu thật
  vec2 p=vec2(0.);if(!bau&&nhe<.5){vec3 g=dat*vec3(v*2.-1.,1.);p=g.xy/g.z;}
- if(!tren&&!bau&&nhe<.5){float m=length(fwidth(p)),gan=1.-smoothstep(1.2,5.,m),vua=1.-smoothstep(5.,26.,m);
+ if(!tren&&!phang&&!bau&&nhe<.5){float m=length(fwidth(p)),gan=1.-smoothstep(1.2,5.,m),vua=1.-smoothstep(5.,26.,m);
   float la_nuoc=smoothstep(.10,.28,c.b-c.r)*step(.45,c.b)*step(c.g+.03,c.b);
   if(la_nuoc>.5){float s1=nh(vec2(p.x*.030+day*.05,p.y*.085)),s2=nh(vec2(p.x*.11-day*.09,p.y*.33+day*.05)),s3=nh(p*.006);c*=.90+.22*s3;c=mix(c,c*vec3(.88,.95,.98),vua*smoothstep(.50,.66,s1));c=mix(c,vec3(.80,.96,1.),vua*.42*smoothstep(.79,.84,s2*.74+s1*.3));c=mix(c,vec3(.62,.88,1.),.38*(1.-smoothstep(.0,.55,xa)));}
   else if(c.g>c.r+.07&&c.g>c.b+.07){float a=nh(p*.09),b=nh(p*.55);c*=.93+.13*step(.5,a);c=mix(c,c*vec3(.80,.90,.78),gan*step(.62,b));}
   else if(distance(c,vec3(.902,.863,.784))<.022){float a=nh(p*.021),b=nh(p*.13),k=nh(p*.75);c*=.97+.05*b;c=mix(c,vec3(.76,.83,.58),.42*smoothstep(.46,.66,a+.10*b));c=mix(c,c*vec3(.84,.90,.78),gan*.45*step(.72,k));}
   else{float a=nh(p*.05),b=nh(p*.9);c*=.965+.05*a;c*=1.-.05*gan*step(.6,b);}}
- if(!bau&&nhe<.5)c*=1.-.13*smoothstep(.50,.66,nh(p*.0016+vec2(day*.012,day*.005))*.75+nh(p*.006+day*.02)*.25);
+ if(!bau&&nhe<.5)c*=1.-.13*dam*dam*smoothstep(.50,.66,nh(p*.0016+vec2(day*.012,day*.005))*.75+nh(p*.006+day*.02)*.25);
  if(bau){float cao=max(0.,(y-chan)/(co.y*.36));c=mix(vec3(.70,.92,1.),mix(vec3(.24,.66,1.),vec3(.05,.36,.86),smoothstep(.3,.95,cao)),smoothstep(0.,.36,cao));
   vec4 m=texture(may,vec2(goc*2.+(v.x-.5)*co.x/co.y*.42+day*.0011,1.-clamp(cao*.92,0.,1.)));if(cao<1.06)c=mix(c,m.rgb,m.a);}
  else{if(distance(c,troi)<.05)c=vec3(.70,.92,1.);c=mix(vec3(.70,.92,1.),c,smoothstep(0.,.17,xa)*mix(.74,1.,smoothstep(.1,.6,xa)));}
