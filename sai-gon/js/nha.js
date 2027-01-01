@@ -9,7 +9,7 @@ const T={i:0,sl:2,bo:0};   // cặp đang so, số người, bộ sưu tập
 export async function capSo(cap,sl,ct){const[A,B]=await Promise.all(cap.id.map(K.cho));if(!A||!B)return null;const a=K.gia(A),b=K.gia(B);if(a?.gia==null||b?.gia==null)return null;const c=L.ctChung(A.l,a,b,ct);return{A,B,a,b,ct:c,ta:L.tong(A.l,A,a,sl,c),tb:L.tong(B.l,B,b,sl,c)}}
 export const html=(t,cg)=>`<section class="bo tu"><div class="kh"><h2>Tự tìm chỗ</h2>
  <a class="otim" href="#/tim">${NUT.tim}<span>Tên quán, món hoặc đường</span><b>Tìm</b></a>
- <div class="luoi bon4">${THU_TU.slice(0,4).map(l=>{const a=t.loai[l];return `<a class="o" style="--m:${LOAI[l].mau}" href="#/${l}">${tem(l)}<b>${LOAI[l].ten}</b><span>${a.tu===0?"có miễn phí":"từ "+L.gon(a.tu)}</span></a>`}).join("")}</div>
+ <div class="luoi bon4">${THU_TU.map(l=>{const a=t.loai[l];return `<a class="o" style="--m:${LOAI[l].mau}" href="#/${l}">${tem(l)}<b>${LOAI[l].ten}</b><span>${a.tu===0?"có miễn phí":"từ "+L.gon(a.tu)}</span></a>`}).join("")}</div>
  <a class="nut chinh" href="#/chon">Chọn giúp tôi</a><p class="phu">Cũng có <a href="#/gym">tập gym</a> và <a href="#/hoc">học tiếng</a></p></div></section>
 <section class="bo qn"><div class="kh"><div class="dongdau"><h2>Quán nhỏ, giá thật</h2><a class="nut chinh" href="#/an" data-nho>Xem quán nhỏ</a></div></div><div class="anhray" id="qn"></div></section>
 <section class="thap"><div class="kh"><div class="chu"><h2 id="tc" aria-live="polite">Cùng một buổi, chênh bao nhiêu?</h2><div class="chon" role="group" aria-label="Chọn loại để so">${CAP.map((c,i)=>`<button data-cap="${i}" aria-pressed="${i===0}">${c.ten}</button>`).join("")}</div>
