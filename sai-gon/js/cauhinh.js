@@ -38,9 +38,3 @@ export const CAP=[
   {ten:"Ngắm cảnh",viec:"vé ngắm cảnh",sl:2,id:["v7447ffd","v38031bc"]},
   {ten:"Tập gym",viec:"tháng tập gym",sl:1,id:["g9b1aab5","g430b878"]},
 ];
-// Bộ sưu tập ở trang chủ, chỉ gồm chỗ đã có ảnh được phép dùng.
-export const BO=[
-  {ten:"Miễn phí",id:["v2bf0e11","v566a5d2","vd72b512","vdfa21d0","v2735344"]},
-  {ten:"Dưới 100.000đ",id:["v1772cc0","v2b98ad2","v1be564c","v56bc696","vb73d6ad"]},
-  {ten:"Chơi cả buổi",id:["v38031bc","vb31823c","v83bcaeb","v4c34b6a","v7447ffd"]},
-];

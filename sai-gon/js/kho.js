@@ -9,7 +9,7 @@ export const co=l=>nho[l];
 export function nap(l){return hoi[l]||(hoi[l]=lay(l+".json").then(j=>{j.cho.forEach((c,i)=>{c.l=l;c.i=i;if(c.g!=null)c._s=j.gia[c.g].gia;if(l==="an")c._kieu=kieu(c,j.gia)});j.theo=new Map(j.cho.map(c=>[c.id,c]));return nho[l]=j}).catch(e=>{delete hoi[l];throw e}))}
 export async function cho(id){const l=DAU[id?.[0]];if(!l)return null;const j=await nap(l);return j.theo.get(id)||null}
 export const gia=c=>c?.g==null?null:nho[c.l].gia[c.g];
-const K="dilandau.saigon.1",doc=()=>{try{const d=JSON.parse(localStorage[K]||"{}");return{nv:d.nv&&typeof d.nv==="object"?d.nv:null,luu:Array.isArray(d.luu)?d.luu:[],di:Array.isArray(d.di)?d.di:[],ss:Array.isArray(d.ss)?d.ss:[]}}catch{return{nv:null,luu:[],di:[],ss:[]}}};
+const K="dilandau.saigon.1",doc=()=>{try{const d=JSON.parse(localStorage[K]||"{}");return{nv:d.nv&&typeof d.nv==="object"?d.nv:null,luu:Array.isArray(d.luu)?d.luu:[],di:Array.isArray(d.di)?d.di:[],ss:Array.isArray(d.ss)?d.ss:[],rap:Array.isArray(d.rap)?d.rap:[],cu:Array.isArray(d.cu)?d.cu:[],gu:d.gu&&typeof d.gu==="object"?d.gu:{}}}catch{return{nv:null,luu:[],di:[],ss:[],rap:[],cu:[],gu:{}}}};
 export const toi=doc();
 const ghi=()=>{try{localStorage[K]=JSON.stringify(toi);return true}catch{return false}};
 export const co2=(k,id)=>toi[k].some(x=>x.id===id);
@@ -22,7 +22,11 @@ export function traLai(x){if(!co2("di",x.id)){toi.di=[...toi.di,x];ghi()}}
 export function ssDoi(id){ // khay so sánh: tối đa 2 chỗ, luôn cùng loại
   if(toi.ss.includes(id))toi.ss=toi.ss.filter(x=>x!==id);else{toi.ss=toi.ss.filter(x=>x[0]===id[0]);toi.ss=[...toi.ss,id].slice(-2)}ghi();return toi.ss}
 export function ssDat(a){toi.ss=a.filter(Boolean).slice(0,2);ghi()}
+// Gu: điểm cộng dồn theo món hoặc hãng, chỉ nằm trên máy. cu: những chỗ vừa được gợi ý, để lần sau đưa chỗ khác. rap: kèo đang ráp
+export function guThem(k,d){toi.gu[k]=Math.max(-4,Math.min(6,(toi.gu[k]||0)+d));if(!toi.gu[k])delete toi.gu[k];ghi()}
+export function nhoCu(ids){toi.cu=[...toi.cu.filter(x=>!ids.includes(x)),...ids].slice(-90);ghi()}
+export function rapDat(ids){toi.rap=ids.slice(0,4);ghi()}
 export function nvDat(o){toi.nv=o;return ghi()}
-export function xoaHet(){toi.nv=null;toi.luu=[];toi.di=[];toi.ss=[];try{localStorage.removeItem(K)}catch{}}
+export function xoaHet(){toi.nv=null;toi.luu=[];toi.di=[];toi.ss=[];toi.rap=[];toi.cu=[];toi.gu={};try{localStorage.removeItem(K)}catch{}}
 export const banSao=()=>JSON.stringify({dilandau:1,luu:toi.luu,di:toi.di,nv:toi.nv});
-export function napBanSao(s){const d=JSON.parse(s);if(d.dilandau!==1)throw Error("sai tệp");const s1=a=>(Array.isArray(a)?a:[]).filter(x=>/^[gpcavh][0-9a-f]{7}$/.test(x?.id)).map(x=>({id:x.id,...(x.ngay&&/^\d{4}-\d\d-\d\d$/.test(x.ngay)?{ngay:x.ngay}:{}),...([1,2,3].includes(x.cham)?{cham:x.cham}:{}),...(["d","c","t"].includes(x.gia)&&Number.isInteger(x.luc)?{gia:x.gia,luc:x.luc}:{}),...(/^[vpac0-9a-f-]{26}$/.test(x.keo)?{keo:x.keo}:{})}));if(d.nv&&typeof d.nv==="object")toi.nv=Object.fromEntries(Object.entries(d.nv).filter(([k,v])=>/^[a-z]{2,6}$/.test(k)&&Number.isInteger(v)));for(const k of["luu","di"])for(const x of s1(d[k]))if(!co2(k,x.id))toi[k].push(x);ghi()}
+export function napBanSao(s){const d=JSON.parse(s);if(d.dilandau!==1)throw Error("sai tệp");const s1=a=>(Array.isArray(a)?a:[]).filter(x=>/^[gpcavh][0-9a-f]{7}$/.test(x?.id)).map(x=>({id:x.id,...(x.ngay&&/^\d{4}-\d\d-\d\d$/.test(x.ngay)?{ngay:x.ngay}:{}),...([1,2,3].includes(x.cham)?{cham:x.cham}:{}),...(["d","c","t"].includes(x.gia)&&Number.isInteger(x.luc)?{gia:x.gia,luc:x.luc}:{}),...(/^[vpac][0-9a-f]{7}(-[vpac][0-9a-f]{7}){0,3}$/.test(x.keo)?{keo:x.keo}:{})}));if(d.nv&&typeof d.nv==="object")toi.nv=Object.fromEntries(Object.entries(d.nv).filter(([k,v])=>/^[a-z]{2,6}$/.test(k)&&Number.isInteger(v)));for(const k of["luu","di"])for(const x of s1(d[k]))if(!co2(k,x.id))toi[k].push(x);ghi()}

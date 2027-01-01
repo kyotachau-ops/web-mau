@@ -27,7 +27,7 @@ export function tong(loai,c,g,sl,ct){
 }
 // So hai chỗ cùng loại. Trả về chỗ rẻ hơn và chênh lệch, hoặc null khi thiếu giá.
 export function chenh(a,b){if(a==null||b==null)return null;return a===b?{re:-1,lech:0}:{re:a<b?0:1,lech:Math.abs(a-b)}}
-const co=(c,gia)=>c.g!=null&&gia[c.g].gia!=null; // có bản ghi giá mà chưa có số thì vẫn là chưa có giá
+export const co=(c,gia)=>c.g!=null&&gia[c.g].gia!=null; // có bản ghi giá mà chưa có số thì vẫn là chưa có giá
 // Ăn uống có hai kiểu giá: "buf" là buffet, "mon" là một phần ăn. Chưa có giá thì chưa biết kiểu nào.
 export const kieu=(c,gia)=>c.g==null||gia[c.g].gia==null?"":gia[c.g].buffet?"buf":"mon";
 // Quán nhỏ: bán theo phần, không phải gà rán, mì cay, burger, và không quá hai chỗ cùng tên. Trả về tập các chỗ đó.
@@ -104,8 +104,6 @@ export const soCham=t=>t?t[0]+t[1]+t[2]:0;
 export const diemChung=t=>soCham(t)<DU?null:(t[2]+t[1]/2+DU/2)/(soCham(t)+DU);
 export const diLai=t=>Math.round(t[2]/soCham(t)*100);
 export function docDen(buf,khung,MA){const v=new DataView(buf),n=buf.byteLength/6,o=[],dem={};for(let i=0;i<n;i++){const l=MA[v.getUint8(i*6+4)];dem[l]=(dem[l]??-1)+1;o.push({l,i:dem[l],co:v.getUint8(i*6+5),x:khung[0]+v.getUint16(i*6,true)/65535*(khung[2]-khung[0]),y:khung[1]+v.getUint16(i*6+2,true)/65535*(khung[3]-khung[1])})}return o}
-// ---- lên kèo: một chỗ chơi hoặc rạp, một quán ăn, một quán cà phê. Hai chặng liền nhau không quá 2 km, tổng không quá b.
-export const KEO_KM=2;
 export const tongKeo=(k,gia,ct)=>k.reduce((s,c)=>s+donGia(gia[c.l][c.g],ct),0);
 // Đoán bên nào rẻ hơn: hai chỗ cùng loại (ăn uống thì cùng món), giá đều chắc chắn, chênh từ 15% trở lên.
 export function capDuoc(a,b,ga,gb,ct){if(!a||!b||a.l!==b.l||ga?.gia==null||gb?.gia==null||ga.tu||gb.tu||(a.nhom||a.t)===(b.nhom||b.t))return false;
@@ -114,21 +112,7 @@ export function capNgau(J,{ct,cu=new Set,ngau=Math.random}={}){const chon=d=>d[M
   for(let lan=0;lan<300;lan++){const l=chon(["an","an","an","choi","choi","phim","phim","cafe"]),{cho,gia}=J[l],ds=J[l].doan||(J[l].doan=cho.filter(c=>co(c,gia)&&!gia[c.g].tu)),a=chon(ds);if(!a)continue;
     const ga=gia[a.g],b=chon(ds.filter(b=>capDuoc(a,b,ga,gia[b.g],ct)));if(b&&(lan>200||!cu.has(a.t+b.t)&&!cu.has(b.t+a.t)))return[a,b]}
   return null}
-// J: {an,cafe,choi,phim} mỗi loại {cho,gia}. o: điểm muốn đi quanh. giu: ba ô, ô trống là chỗ cần tìm mới. bo: không được chọn. cu: vừa hiện, nên tránh. hop: chỗ ưu tiên.
-export function ghepKeo(J,{b,ct,o,giu=[],bo=new Set,cu=new Set,hop=new Set,ngau=Math.random}){
-  const gia={},gc=new Map,cua=l=>{gia[l]=J[l].gia;return J[l].cho.filter(c=>{if(!co(c,J[l].gia)||ct&&thieuCT(l,J[l].gia[c.g])||bo.has(c.id))return false;const p=donGia(J[l].gia[c.g],ct);gc.set(c,p);return p<=b})};
-  const nhom=[cua("choi"),cua("phim")],an=cua("an"),cf=cua("cafe"),lay=a=>a[Math.floor(ngau()*a.length)],gan=(ds,x,con,r)=>ds.filter(c=>gc.get(c)<=con&&xa(c,x)<=r);
-  for(const c of giu)if(c&&!gc.has(c)){const p=donGia(gia[c.l]?.[c.g],ct);if(p==null)return null;gc.set(c,p)}
-  const dang=giu.some(Boolean);
-  // Đổi một vé mà trong 2 km hết chỗ thì tìm xa hơn, vì quãng đường luôn ghi trên màn
-  for(const [vong,xaNhat] of dang?[[99,KEO_KM],[99,5],[99,8]]:o?[[3,KEO_KM],[6,KEO_KM],[12,KEO_KM],[99,KEO_KM]]:[[99,KEO_KM]]){
-    const V=(giu[0]?[[giu[0]]]:nhom.map(d=>d.filter(c=>(!o||dang||xa(c,o)<=vong)&&(!giu[1]||xa(c,giu[1])<=xaNhat)))).filter(d=>d.length);if(!V.length)continue;
-    let tot=null,dm=-1/0;
-    for(let i=0;i<140;i++){const v=lay(V.length>1&&ngau()<.6?V[0]:V.at(-1)),conA=b-gc.get(v);if(conA<0)continue;
-      const A=giu[1]?[giu[1]]:gan(an,v,conA,xaNhat).filter(c=>!giu[2]||xa(c,giu[2])<=xaNhat);if(!A.length)continue;const a=lay(A),conC=conA-gc.get(a);if(conC<0)continue;
-      const D=giu[2]?[giu[2]]:gan(cf,a,conC,xaNhat);if(!D.length)continue;const c=lay(D),t=gc.get(v)+gc.get(a)+gc.get(c);if(t>b)continue;
-      const d=t/b+(hop.has(v)?.25:0)+(hop.has(a)?.3:0)-(xa(v,a)+xa(a,c))*.12-[v,a,c].filter(x=>cu.has(x.id)).length*.5+ngau()*.4;if(d>dm){dm=d;tot=[v,a,c]}}
-    if(tot)return tot}
-  return null}
-export const chiDuongKeo=k=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(noi(k.at(-1)))+"&waypoints="+encodeURIComponent(k.slice(0,-1).map(noi).join("|"));
-export function docKeo(ids,n,b){const m=/^([vp][0-9a-f]{7})-(a[0-9a-f]{7})-(c[0-9a-f]{7})$/.exec(ids||"");if(!m)return null;const s=+n,t=+b;return{id:m.slice(1),n:Number.isInteger(s)&&s>0&&s<=20?s:2,b:Number.isInteger(t)&&t>=1e4&&t<=1e7?t:null}}
+export const chiDuongKeo=k=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(noi(k.at(-1)))+(k.length>1?"&waypoints="+encodeURIComponent(k.slice(0,-1).map(noi).join("|")):"");
+// Kèo có từ 1 tới 4 chỗ, chỗ nào đứng trước cũng được
+export const KEO_MAX=4;
+export function docKeo(ids,n,b){if(!/^[vpac][0-9a-f]{7}(-[vpac][0-9a-f]{7}){0,3}$/.test(ids||""))return null;const id=ids.split("-");if(new Set(id).size<id.length)return null;const s=+n,t=+b;return{id,n:Number.isInteger(s)&&s>0&&s<=20?s:2,b:Number.isInteger(t)&&t>=1e4&&t<=1e7?t:null}}
