@@ -4,33 +4,35 @@ import {Protocol} from "../lib/pmtiles.mjs";
 import {LOAI} from "./cauhinh.js";
 import {anhTag} from "./tem.js";
 import {lopMuc} from "./anime.js";
+import {lopPho} from "./pho.js";
 const goc=new URL("..",import.meta.url).href,giam=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const Z=(...a)=>["interpolate",["linear"],["zoom"],...a],MAU=["match",["get","l"],...Object.entries(LOAI).flatMap(([k,v])=>[k,v.mau]),"#fff"];
 const FC=f=>({type:"FeatureCollection",features:f}),D=(x,y,p)=>({type:"Feature",geometry:{type:"Point",coordinates:[x,y]},properties:p});
 const XA=[{type:"MultiPoint",coordinates:[[0,0]]}];
 const lop=(id,l,o)=>({id,source:"n","source-layer":l,...o});
 // Buổi sáng kiểu phim hoạt hình: mảng màu phẳng, nét viền do lớp "muc" kẻ sau
-const TROI="#5ab6ff",CO=["coalesce",["get","height"],7],SO=["%",["round",["+",["*",CO,7],["to-number",["coalesce",["id"],0]]]],6];
-const TUONG=["match",SO,0,"#ffe8b8",1,"#ffb977",2,"#a9e2d6",3,"#ff9f8c",4,"#fbf6ea","#a8cdf8"],MAI=["match",SO,0,"#e8553d",1,"#c9432f",2,"#2f9f8c",3,"#fff1cf",4,"#e8553d","#3f78d6"];
-const nhaDai=["interpolate",["linear"],CO,55,TUONG,75,"#a9dcff",200,"#7fbdff"];
+const DAT="#e6dcc8",TROI="#5ab6ff";
 const kieu=()=>({version:8,glyphs:goc+"font/{fontstack}/{range}.pbf",
   light:{anchor:"map",color:"#fff3da",intensity:.27,position:[1.3,215,42]},
   sky:{"sky-color":TROI,"horizon-color":TROI,"fog-color":"#bfe9ff","sky-horizon-blend":0,"horizon-fog-blend":.35,"fog-ground-blend":.72,"atmosphere-blend":0},
   sources:{n:{type:"vector",url:"pmtiles://"+goc+"map/hcm.pmtiles",attribution:"© OpenStreetMap"},
     den:{type:"geojson",data:FC([])},loai:{type:"geojson",data:FC([])},di:{type:"geojson",data:FC([])},chon:{type:"geojson",data:FC([])}},
   layers:[
-    {id:"nen",type:"background",paint:{"background-color":"#f3e7c6"}},
-    lop("dat","earth",{type:"fill",paint:{"fill-color":"#f3e7c6"}}),
-    lop("xanh","landuse",{type:"fill",filter:["in",["get","kind"],["literal",["park","forest","wood","grass","golf_course","garden","nature_reserve","zoo","cemetery"]]],paint:{"fill-color":"#7fd45c"}}),
-    lop("nuoc","water",{type:"fill",filter:["==",["geometry-type"],"Polygon"],paint:{"fill-color":"#1f8ff0"}}),
-    lop("rach","water",{type:"line",filter:["==",["geometry-type"],"LineString"],minzoom:12,paint:{"line-color":"#1f8ff0","line-width":Z(12,.6,16,4)}}),
-    lop("ngo","roads",{type:"line",minzoom:12.5,filter:["==",["get","kind"],"minor_road"],paint:{"line-color":"#d9cdb4","line-opacity":Z(12.5,.4,15,1),"line-width":Z(13,.6,17,9)}}),
-    lop("quang","roads",{type:"line",filter:["in",["get","kind"],["literal",["major_road","highway"]]],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#fff8e6","line-width":Z(9,1,12,3.4,14,8,17,30)}}),
-    lop("duong","roads",{type:"line",filter:["in",["get","kind"],["literal",["major_road","highway"]]],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["match",["get","kind"],"highway","#ff9d2e","#767a9c"],"line-width":Z(9,.4,12,1.6,14,5,17,22)}}),
-    lop("vach","roads",{type:"line",minzoom:14.6,filter:["in",["get","kind"],["literal",["major_road","highway"]]],paint:{"line-color":"#959ab8","line-width":Z(14.6,.6,17,2),"line-dasharray":[5,6]}}),
-    lop("nha","buildings",{type:"fill-extrusion",minzoom:12.6,filter:["==",["get","kind"],"building"],paint:{"fill-extrusion-color":nhaDai,"fill-extrusion-height":Z(12.6,0,13.4,["*",1.25,CO]),"fill-extrusion-base":["coalesce",["get","min_height"],0],"fill-extrusion-opacity":1,"fill-extrusion-vertical-gradient":false}}),
-    lop("mai","buildings",{type:"fill-extrusion",minzoom:13.6,filter:["all",["==",["get","kind"],"building"],["<",CO,55]],paint:{"fill-extrusion-color":MAI,"fill-extrusion-base":["*",1.25,CO],"fill-extrusion-height":["+",.9,["*",1.25,CO]],"fill-extrusion-vertical-gradient":false}}),
-    {id:"den",type:"circle",source:"den",paint:{"circle-color":["case",["==",["get","co"],1],MAU,"#fff"],"circle-radius":Z(9,["case",["==",["get","co"],1],1.6,.7],12,["case",["==",["get","co"],1],3.2,1.3],15,["case",["==",["get","co"],1],6,3.2]),"circle-stroke-color":"#17142a","circle-stroke-width":Z(10,.4,13,1.2,15,2)}},
+    {id:"nen",type:"background",paint:{"background-color":DAT}},
+    lop("dat","earth",{type:"fill",paint:{"fill-color":DAT}}),
+    lop("khu","landuse",{type:"fill",minzoom:13,filter:["in",["get","kind"],["literal",["school","kindergarten","university","college","hospital","commercial","industrial","pedestrian","railway","military","platform","pier"]]],paint:{"fill-color":["match",["get","kind"],["school","kindergarten","university","college"],"#ecd9b4",["hospital"],"#eed7d0",["pedestrian","platform","pier"],"#efe9dd","#d9d6d2"]}}),
+    lop("xanh","landuse",{type:"fill",filter:["in",["get","kind"],["literal",["park","forest","wood","grass","grassland","golf_course","garden","nature_reserve","zoo","cemetery","farmland","meadow","scrub","village_green"]]],paint:{"fill-color":["match",["get","kind"],["forest","wood","nature_reserve","scrub"],"#68a957",["farmland","meadow","grassland"],"#a5c96b","#86c65a"]}}),
+    lop("san","landuse",{type:"fill",minzoom:14,filter:["in",["get","kind"],["literal",["pitch","playground"]]],paint:{"fill-color":"#5fae78"}}),
+    lop("nuoc","water",{type:"fill",filter:["==",["geometry-type"],"Polygon"],paint:{"fill-color":["match",["get","kind"],["swimming_pool","fountain"],"#4fc6ea","#3593cf"]}}),
+    lop("rach","water",{type:"line",filter:["==",["geometry-type"],"LineString"],minzoom:12,paint:{"line-color":"#3593cf","line-width":Z(12,.6,16,4)}}),
+    lop("lat","roads",{type:"line",minzoom:14,filter:["==",["get","kind"],"path"],paint:{"line-color":"#f3ead6","line-width":Z(14,.5,17,4)}}),
+    lop("ngovien","roads",{type:"line",minzoom:14.2,filter:["==",["get","kind"],"minor_road"],layout:{"line-cap":"round"},paint:{"line-color":"#f2ead8","line-opacity":Z(14.2,0,14.8,1),"line-width":Z(14,2,17,15)}}),
+    lop("ngo","roads",{type:"line",minzoom:12.5,filter:["==",["get","kind"],"minor_road"],layout:{"line-cap":"round"},paint:{"line-color":"#a9abb4","line-opacity":Z(12.5,.3,15,1),"line-width":Z(13,.6,15,2.4,17,10)}}),
+    lop("quang","roads",{type:"line",filter:["in",["get","kind"],["literal",["major_road","highway"]]],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#f6eedc","line-width":Z(9,1,12,3.4,14,8.4,17,34)}}),
+    lop("duong","roads",{type:"line",filter:["in",["get","kind"],["literal",["major_road","highway"]]],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":["match",["get","kind"],"highway","#e9a552","#7f8394"],"line-width":Z(9,.4,12,1.6,14,5.2,17,24)}}),
+    lop("ray","roads",{type:"line",minzoom:13,filter:["all",["==",["get","kind"],"rail"],["in",["get","kind_detail"],["literal",["rail","light_rail","narrow_gauge"]]],["!",["has","is_tunnel"]]],paint:{"line-color":"#5d5560","line-width":Z(13,.8,17,5),"line-dasharray":[1,.7]}}),
+    lop("vach","roads",{type:"line",minzoom:14.6,filter:["in",["get","kind"],["literal",["major_road","highway"]]],paint:{"line-color":"#f4f1e6","line-width":Z(14.6,.5,17,1.5),"line-dasharray":[7,8]}}),
+    {id:"den",type:"circle",source:"den",paint:{"circle-color":["case",["==",["get","co"],1],MAU,"#fff"],"circle-radius":Z(9,["case",["==",["get","co"],1],1.6,.7],12,["case",["==",["get","co"],1],3.2,1.3],15,["case",["==",["get","co"],1],6,3.2]),"circle-stroke-color":"#17142a","circle-stroke-width":Z(10,.4,13,1.2,15,2),"circle-opacity":Z(15.5,["get","co"],16.4,1),"circle-stroke-opacity":Z(15.5,["get","co"],16.4,1)}},
     {id:"dicham",type:"circle",source:"di",paint:{"circle-color":"#ffd21f","circle-radius":Z(9,3,15,8),"circle-stroke-color":"#17142a","circle-stroke-width":2.5}},
     lop("tenduong","roads",{type:"symbol",minzoom:15.5,filter:["in",["get","kind"],["literal",["major_road","highway"]]],layout:{"symbol-placement":"line","text-field":["get","name"],"text-font":["noto"],"text-size":11},paint:{"text-color":"#17142a","text-halo-color":"#fff8e6","text-halo-width":1.6}}),
     lop("tenkhu","places",{type:"symbol",minzoom:10,maxzoom:14.5,filter:["all",["in",["get","kind"],["literal",["neighbourhood","macrohood"]]],["!",["in","Khu ph",["get","name"]]],["!",["in","Ấp ",["get","name"]]]],layout:{"text-field":["get","name"],"text-font":["noto"],"text-size":Z(10,10,14,13),"text-max-width":7},paint:{"text-color":"#17142a","text-halo-color":"#ffffffe6","text-halo-width":1.8}}),
@@ -40,21 +42,20 @@ const kieu=()=>({version:8,glyphs:goc+"font/{fontstack}/{range}.pbf",
   ]});
 export function taoBanDo(el,{chamCho,sanSang,dongMay}){
   addProtocol("pmtiles",new Protocol().tile);
-  const m=new BanDo({container:el,style:kieu(),center:[106.7062,10.777],zoom:14.6,pitch:74,bearing:-52,minZoom:9.4,maxZoom:17.8,maxPitch:83,maxBounds:[[106.3,10.5],[107.1,11.05]],attributionControl:false,dragRotate:true,fadeDuration:200,pixelRatio:Math.min(devicePixelRatio,2),canvasContextAttributes:{antialias:true},localIdeographFontFamily:"sans-serif"});
+  const m=new BanDo({container:el,style:kieu(),center:[106.7062,10.777],zoom:14.6,pitch:62,bearing:-52,minZoom:9.4,maxZoom:17.8,maxPitch:64,maxBounds:[[106.3,10.5],[107.1,11.05]],attributionControl:false,dragRotate:true,fadeDuration:200,pixelRatio:Math.min(devicePixelRatio,2),canvasContextAttributes:{antialias:true},localIdeographFontFamily:"sans-serif"});
   let troi=null,le={top:60,bottom:0,left:0,right:0},diem=[],loai=null;
-  const nha=chon=>{const g=chon&&["<",["distance",{type:"Point",coordinates:chon}],70]; // tòa nhà quanh chỗ đang xem đổi sang vàng
-    m.setPaintProperty("nha","fill-extrusion-color",g?["case",g,"#ffd21f",nhaDai]:nhaDai);m.setPaintProperty("mai","fill-extrusion-color",g?["case",g,"#ff4d3d",MAI]:MAI)};
+  const pho=lopPho(m,goc+"map/nha.pmtiles"),nha=c=>pho.chon(c); // tòa nhà ở chỗ đang xem đổi sang vàng
   let daDi=[],dangXem=null;
   const muc=lopMuc(m,[0x5a/255,0xb6/255,1]);
   m.setMissingStyleImageResolver(async id=>{const[t,l,p]=id.split("|");if(t==="tag"&&!m.hasImage(id))m.addImage(id,anhTag(l,p).data,{pixelRatio:2})});
-  m.on("load",async()=>{await document.fonts.load("700 20px C","0đ").catch(()=>{});m.addLayer(muc.lop,"den");sanSang?.()});
+  m.on("load",async()=>{await document.fonts.load("700 20px C","0đ").catch(()=>{});m.addLayer(pho.lop,"den");m.addLayer(muc.lop,"den");sanSang?.()});
   m.on("error",e=>{if(/webgl/i.test(e.error?.message||""))dongMay?.()});
   const dung=()=>{if(troi){cancelAnimationFrame(troi);troi=null}};
   ["mousedown","touchstart","wheel"].forEach(t=>m.on(t,dung));
   const bam=p=>{const r=22,f=m.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:["den","gia","dicham"]});if(!f.length)return;
     const ga=f.map(a=>{const q=m.project(a.geometry.coordinates);return[Math.hypot(q.x-p.x,q.y-p.y)-(a.properties.co?6:0),a]}).sort((a,b)=>a[0]-b[0])[0][1];chamCho(ga.properties)};m.on("click",e=>bam(e.point));
   m.on("mousemove",e=>{m.getCanvas().style.cursor=m.queryRenderedFeatures(e.point,{layers:["den","gia"]}).length?"pointer":""});
-  const api={m,
+  const api={m,pho,
     le(v){le={...le,...v}},
     den(ds){diem=ds;m.getSource("den").setData(FC(ds.map(d=>D(d.x,d.y,d))))},
     cham(x,y){const r=m.getCanvas().getBoundingClientRect();bam({x:x-r.x,y:y-r.y})},
@@ -67,7 +68,7 @@ export function taoBanDo(el,{chamCho,sanSang,dongMay}){
     di(ds){daDi=ds.map(c=>[c.x,c.y]);m.getSource("di").setData(FC(ds.map(c=>D(c.x,c.y,{id:c.id,l:c.l}))));muc.S.cham=ds.map(c=>({x:c.x,y:c.y}));m.triggerRepaint()},
     trang(v){muc.S.dich=v?1:0;if(giam)muc.S.trang=muc.S.dich;m.triggerRepaint()},
     bay(o,t=1300){dung();muc.S.chan=o.chan||0;const k={padding:le,...o};giam?m.jumpTo(k):m.flyTo({...k,duration:t,essential:true,curve:1.25})},
-    toi(c,o={}){this.bay({center:[c.x,c.y],zoom:15.6,pitch:62,bearing:-24,...o})},
+    toi(c,o={}){this.bay({center:[c.x,c.y],zoom:16.6,pitch:58,bearing:-24,...o})},
     // nhân vật của người dùng, chạy xe tới chỗ đang xem
     nv(svg,v,noi,bam,lech=0){if(!v){this._n?.remove();this._n=null;return}const cu=this._n;if(!cu||cu.svg!==svg||cu.noi!==noi||cu.lech!==lech){const e=document.createElement("button");e.className="nv";e.setAttribute("aria-label",noi||"Nhân vật của bạn");e.innerHTML=(noi?`<span class="noi"></span>`:"")+`<span class="than1">${svg}</span>`;if(noi)e.firstChild.textContent=noi;e.onclick=x=>{x.stopPropagation();bam()};const g=cu?.getLngLat()||[v.x,v.y];cu?.remove();this._n=new Marker({element:e,anchor:"bottom",offset:[lech,8]}).setLngLat(g).addTo(m);Object.assign(this._n,{svg,noi,lech})}
       const k=this._n,a=k.getLngLat(),e=k.getElement(),t0=performance.now(),d=1500;if(giam||Math.hypot(a.lng-v.x,a.lat-v.y)<1e-6)return void k.setLngLat([v.x,v.y]);e.classList.add("chay");const lan=k.lan=(k.lan||0)+1;
