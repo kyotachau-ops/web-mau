@@ -2,7 +2,7 @@
 import {tem} from "./tem.js";
 export async function canh(kdau,{nhan,giam}){
   const B=await(await fetch("anh/canh.json")).json(),o=document.createElement("div");o.className="canh3d";
-  o.innerHTML=`<video muted loop playsinline preload="auto" poster="anh/canh.webp" src="anh/canh.mp4" aria-hidden="true" tabindex="-1"></video><div class="bien"></div><small>© OpenStreetMap, Overture, Google</small>`;
+  o.innerHTML=`<video muted loop playsinline preload="auto" poster="anh/canh.webp" aria-hidden="true" tabindex="-1"><source src="anh/canh-av1.mp4" type='video/mp4; codecs="av01.0.08M.08"'><source src="anh/canh.mp4" type="video/mp4"></video><div class="bien"></div><small>© OpenStreetMap, Overture, Google</small>`;
   if(!kdau.isConnected)return;kdau.prepend(o);kdau.classList.add("cocanh");
   const v=o.firstChild,b=o.children[1];v.muted=true;
   const C=(await Promise.all(B.cho.map(async q=>({...q,n:await nhan(q).catch(()=>null)})))).filter(q=>q.n);if(!o.isConnected)return;
