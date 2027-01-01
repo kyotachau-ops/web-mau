@@ -143,7 +143,7 @@ function datKeo(d){const k=S.keo,b0=$(".kban",tam),cu=b0.children.length;
   const[t,v]=d.kn?["kn",d.kn]:["kbe",d.kbe];if(!d.dip)($(`[data-${t}="${v}"]:not(:disabled)`,tam)||$(`[data-${t}="${-v}"]`,tam))?.focus({preventScroll:true});else if(S.goiLai)S.goiLai()}
 tam.addEventListener("scroll",()=>{if(S.dang!=="")return;S.cuonNha=tam.scrollTop;dau.classList.toggle("dacdau",tam.scrollTop>40)},{passive:true});
 // Điện thoại: vuốt tấm trắng lên là ra danh sách, đang ở đầu danh sách mà vuốt xuống là về bản đồ
-let vuot=null;tam.addEventListener("touchstart",e=>{const t=e.touches[0];vuot=LOAI[S.dang]&&!rong.matches&&e.touches.length===1?{x:t.clientX,y:t.clientY,dau:tam.scrollTop<=0}:null},{passive:true});
+let vuot=null;tam.addEventListener("touchstart",e=>{const t=e.touches[0];vuot=LOAI[S.dang]&&!rong.matches&&e.touches.length===1?{x:t.clientX,y:t.clientY,dau:tam.scrollTop<=48}:null},{passive:true});
 tam.addEventListener("touchend",e=>{if(!vuot)return;const t=e.changedTouches[0],dx=t.clientX-vuot.x,dy=t.clientY-vuot.y,v=vuot;vuot=null;if(Math.abs(dy)<Math.abs(dx)*1.5)return;if(!S.danhSach&&dy<-45||S.danhSach&&v.dau&&dy>80){S.danhSach=!S.danhSach;S.veLai?.()}},{passive:true});
 let hoiCai;addEventListener("beforeinstallprompt",e=>{e.preventDefault();hoiCai=e});
 function cai(){if(hoiCai){hoiCai.prompt();hoiCai=null;return}bao(/iphone|ipad/i.test(navigator.userAgent)?"Bấm nút Chia sẻ của Safari, rồi chọn Thêm vào MH chính":rong.matches?"Mở trang này trên điện thoại, vào menu trình duyệt, chọn Thêm vào màn hình chính":"Mở menu của trình duyệt, chọn Thêm vào màn hình chính",null,null,6000)}
