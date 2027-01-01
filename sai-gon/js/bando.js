@@ -34,10 +34,11 @@ const kieu=()=>({version:8,glyphs:goc+"font/{fontstack}/{range}.pbf",
     lop("vach","roads",{type:"line",minzoom:14.6,filter:["in",["get","kind"],["literal",["major_road","highway"]]],paint:{"line-color":"#f4f1e6","line-width":Z(14.6,.5,17,1.5),"line-dasharray":[7,8]}}),
     {id:"den",type:"circle",source:"den",paint:{"circle-color":["case",["==",["get","co"],1],MAU,"#fff"],"circle-radius":Z(9,["case",["==",["get","co"],1],1.6,.7],12,["case",["==",["get","co"],1],3.2,1.3],15,["case",["==",["get","co"],1],6,3.2]),"circle-stroke-color":"#17142a","circle-stroke-width":Z(10,.4,13,1.2,15,2),"circle-opacity":Z(15.5,["get","co"],16.4,1),"circle-stroke-opacity":Z(15.5,["get","co"],16.4,1)}},
     {id:"dicham",type:"circle",source:"di",paint:{"circle-color":"#ffd21f","circle-radius":Z(9,3,15,8),"circle-stroke-color":"#17142a","circle-stroke-width":2.5}},
-    lop("tenduong","roads",{type:"symbol",minzoom:15.5,filter:["in",["get","kind"],["literal",["major_road","highway"]]],layout:{"symbol-placement":"line","text-field":["get","name"],"text-font":["noto"],"text-size":11},paint:{"text-color":"#17142a","text-halo-color":"#fff8e6","text-halo-width":1.6}}),
+    lop("tenduong","roads",{type:"symbol",minzoom:16,filter:["in",["get","kind"],["literal",["major_road","highway"]]],layout:{"symbol-placement":"line","text-field":["get","name"],"text-font":["noto"],"text-size":12.5,"text-pitch-alignment":"viewport","symbol-spacing":420},paint:{"text-color":"#17142a","text-halo-color":"#fff8e6","text-halo-width":2}}),
     lop("tenkhu","places",{type:"symbol",minzoom:10,maxzoom:14.5,filter:["all",["in",["get","kind"],["literal",["neighbourhood","macrohood"]]],["!",["in","Khu ph",["get","name"]]],["!",["in","Ấp ",["get","name"]]]],layout:{"text-field":["get","name"],"text-font":["noto"],"text-size":Z(10,10,14,13),"text-max-width":7},paint:{"text-color":"#17142a","text-halo-color":"#ffffffe6","text-halo-width":1.8}}),
+    // bảng giá nằm trên tên nên được xếp chỗ trước; chỗ chưa có giá thì phóng gần mới hiện tên
+    {id:"ten",type:"symbol",source:"loai",minzoom:13.6,layout:{"text-field":["step",["zoom"],["case",["has","p"],["get","t"],""],15.9,["get","t"]],"text-font":["noto"],"text-size":11.5,"text-offset":[0,.9],"text-anchor":"top","text-max-width":9,"text-optional":true,"symbol-sort-key":["get","s"]},paint:{"text-color":"#17142a","text-halo-color":"#fff","text-halo-width":2}},
     {id:"gia",type:"symbol",source:"loai",minzoom:10.2,filter:["has","p"],layout:{"icon-image":["concat","tag|",["get","l"],"|",["get","p"]],"icon-size":Z(10.2,.66,13,.82,15.5,1),"icon-anchor":"bottom","icon-offset":[0,-4],"symbol-sort-key":["get","s"],"icon-padding":1}},
-    {id:"ten",type:"symbol",source:"loai",minzoom:13.6,layout:{"text-field":["get","t"],"text-font":["noto"],"text-size":11.5,"text-offset":[0,.9],"text-anchor":"top","text-max-width":9,"text-optional":true,"symbol-sort-key":["get","s"]},paint:{"text-color":"#17142a","text-halo-color":"#fff","text-halo-width":2}},
     {id:"chonvong",type:"circle",source:"chon",paint:{"circle-color":"#ffd21f","circle-radius":Z(9,7,15,13),"circle-stroke-color":"#17142a","circle-stroke-width":3}},
   ]});
 export function taoBanDo(el,{chamCho,sanSang,dongMay}){
@@ -46,7 +47,7 @@ export function taoBanDo(el,{chamCho,sanSang,dongMay}){
   let troi=null,le={top:60,bottom:0,left:0,right:0},diem=[],loai=null;
   const pho=lopPho(m,goc+"map/nha.pmtiles"),nha=c=>pho.chon(c); // tòa nhà ở chỗ đang xem đổi sang vàng
   let daDi=[],dangXem=null;
-  const muc=lopMuc(m,[0x5a/255,0xb6/255,1]);
+  const muc=lopMuc(m,[0x5a/255,0xb6/255,1]);muc.S.nhe=()=>pho.S.muc<.2; // máy rất yếu: bỏ vân đất, bóng mây, bóng đổ
   m.setMissingStyleImageResolver(async id=>{const[t,l,p]=id.split("|");if(t==="tag"&&!m.hasImage(id))m.addImage(id,anhTag(l,p).data,{pixelRatio:2})});
   m.on("load",async()=>{await document.fonts.load("700 20px C","0đ").catch(()=>{});m.addLayer(pho.lop,"den");m.addLayer(muc.lop,"den");sanSang?.()});
   m.on("error",e=>{if(/webgl/i.test(e.error?.message||""))dongMay?.()});
@@ -55,7 +56,10 @@ export function taoBanDo(el,{chamCho,sanSang,dongMay}){
   const bam=p=>{const r=22,f=m.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:["den","gia","dicham"]});if(!f.length)return;
     const ga=f.map(a=>{const q=m.project(a.geometry.coordinates);return[Math.hypot(q.x-p.x,q.y-p.y)-(a.properties.co?6:0),a]}).sort((a,b)=>a[0]-b[0])[0][1];chamCho(ga.properties)};m.on("click",e=>bam(e.point));
   m.on("mousemove",e=>{m.getCanvas().style.cursor=m.queryRenderedFeatures(e.point,{layers:["den","gia"]}).length?"pointer":""});
-  const api={m,pho,
+  // xe chạy, nước gợn, mây trôi: 30 khung mỗi giây, nghỉ sau 25 giây không ai chạm để đỡ tốn pin; máy không theo kịp thì tắt hẳn
+  let cuoi=performance.now(),ve=0,cham=0,song=true;const nhip=t=>{requestAnimationFrame(nhip);if(giam||!song||cham>20||document.hidden||pho.S.khoa||pho.S.hong||pho.S.tat||pho.S.muc<.5||t-cuoi>25e3||m.getZoom()<14.3||m.isMoving()||t-ve<30)return;if(t-ve<2000)cham=Math.max(0,cham+(t-ve>75?1:-.5));ve=t;m.triggerRepaint()};requestAnimationFrame(nhip);
+  ["move","touchstart","mousemove"].forEach(t=>m.on(t,()=>{cuoi=performance.now()}));
+  const api={m,pho,song(v){song=v;if(v)cuoi=performance.now()},
     le(v){le={...le,...v}},
     den(ds){diem=ds;m.getSource("den").setData(FC(ds.map(d=>D(d.x,d.y,d))))},
     cham(x,y){const r=m.getCanvas().getBoundingClientRect();bam({x:x-r.x,y:y-r.y})},
@@ -75,7 +79,10 @@ export function taoBanDo(el,{chamCho,sanSang,dongMay}){
       const b=()=>{if(k.lan!==lan)return;const q=Math.min(1,(performance.now()-t0)/d),u=q<.5?2*q*q:1-2*(1-q)**2;k.setLngLat([a.lng+(v.x-a.lng)*u,a.lat+(v.y-a.lat)*u]);if(q<1)requestAnimationFrame(b);else e.classList.remove("chay")};b()},
     // thành phố hóa trắng đen rồi màu loang ra từ chỗ vừa đi
     loang(c,giu){if(giam)return;const S=muc.S,moi={x:c.x,y:c.y,k:0};S.cham=[...S.cham.filter(q=>q.x!==c.x||q.y!==c.y),moi];S.trang=S.dich=1;const t0=performance.now();const b=()=>{const q=Math.min(1,(performance.now()-t0)/1500);moi.k=1.25*(1-(1-q)**3);m.triggerRepaint();if(q<1)requestAnimationFrame(b);else{moi.k=1;setTimeout(()=>{if(!giu())S.dich=0;m.triggerRepaint()},900)}};b()},
-    vua(ds,o={}){dung();if(!ds.length)return;if(ds.length===1)return this.toi(ds[0],{zoom:14.4});let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of ds){a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x);d=Math.max(d,p.y)}
+    vua(ds,{sat,...o}={}){dung();if(!ds.length)return;
+      // sat: màn cả một loại có hàng trăm chỗ, mở sát vào nơi đông nhất cho thấy phố xá
+      if(sat&&ds.length>12){const t=ds.reduce((s,p)=>[s[0]+p.x/ds.length,s[1]+p.y/ds.length],[0,0]),g=ds.reduce((a,p)=>Math.hypot(p.x-t[0],p.y-t[1])<Math.hypot(a.x-t[0],a.y-t[1])?p:a);return this.toi(g,{zoom:15,pitch:56,...o})}
+      if(ds.length===1)return this.toi(ds[0],{zoom:14.4});let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of ds){a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x);d=Math.max(d,p.y)}
       // tự tính độ phóng: fitBounds cộng dồn lề với lần trước nên lệch khi tấm dưới cao
       const h=m.getContainer(),W=Math.max(90,h.clientWidth-le.left-le.right-70),H=Math.max(90,h.clientHeight-le.top-le.bottom-60),dx=(c-a)/360||1e-6,dy=(d-b)/360/Math.cos(b*Math.PI/180)||1e-6;
       this.bay({center:[(a+c)/2,(b+d)/2],zoom:Math.max(9.6,Math.min(15.4,Math.log2(Math.min(W/dx,H/dy)/512))),pitch:38,bearing:0,...o})},
