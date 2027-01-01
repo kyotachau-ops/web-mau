@@ -37,16 +37,13 @@ const moiNguoi=c=>{const t=C.so(c.id),n=L.soCham(t);if(!n)return"";const du=n>=L
 function ve(c,{to=false,h="b",hoi=false}={}){const d=S.vt?L.xa(c,S.vt):null,dm=to?"":dauMat(c,hoi);
   return `<div class="ve${to?" vl":""}${giaCo(c)?"":" mo"}${dm?" codau":""}" style="--m:${LOAI[c.l].mau}">${to?`<div class="than">`:`<a class="than" href="#/cho/${c.id}">`}<${h}>${esc(c.t)}</${h}><span>${esc(dangKe(c))}</span>${duoi(c,d,to)}${dm}${to?"</div>":"</a>"}${cuong(c)}</div>`}
 const gop=c=>`<button class="gop" data-ss="${c.id}" aria-pressed="${K.toi.ss.includes(c.id)}">So sánh<span class="an"> ${esc(c.t)}</span></button>`;
-const hinhMon=c=>c.l==="an"||c.l==="cafe"?L.anhMon(c,K.co(c.l)?.gia||[],S.mon):null;
-// Hình nhỏ trên thẻ: ảnh thật của chỗ đó nếu có, không thì ảnh minh họa món
-const imgYt=c=>`<img class="k${c.yt[2]}" ${c.yt[3]!=null?`style="transform-origin:50% ${+c.yt[3]}%"`:""} src="https://i.ytimg.com/vi/${c.yt[0]}/hq${c.yt[1]}.jpg" alt="" loading="lazy" decoding="async">`;
-const hinhThe=c=>{const a=S.anh?.[c.id],m=hinhMon(c),t=(x,g)=>`<img src="anh/${esc(x.f)}" alt="" width="640" height="400" loading="lazy" decoding="async"><small>${g}</small>`;return c.yt?imgYt(c)+`<small>Ảnh: ${esc(c.nhom||"")} trên YouTube</small>`:a?t(a,`Ảnh: ${esc(a.au)}, ${esc(a.lic)}`):m?t(m,"Ảnh minh họa"):""};
+const hinh=c=>L.hinh(c,K.co(c.l)?.gia||[],S);
+const theAnh=(a,alt,lazy)=>a.yt?`<img class="k${esc(a.yt[2])}" ${a.yt[3]!=null?`style="transform-origin:50% ${+a.yt[3]}%"`:""} src="https://i.ytimg.com/vi/${esc(a.yt[0])}/hq${+a.yt[1]}.jpg" alt="${alt}"${lazy} decoding="async">`:`<img src="anh/${esc(a.f)}" alt="${alt}" width="640" height="400"${lazy} decoding="async">`;
+// Hình nhỏ trên thẻ: nói ngay đây là ảnh đúng chỗ, ảnh của chuỗi hay ảnh minh họa món
+const hinhThe=c=>{const a=hinh(c);return a?theAnh(a,"",` loading="lazy"`)+`<small>${a.loai==="dung"?esc(a.yt?`Ảnh: ${a.au} trên YouTube`:`Ảnh: ${a.au}, ${a.lic}`):a.loai==="chuoi"?"Ảnh của chuỗi":"Ảnh minh họa"}</small>`:""};
 const the=c=>{const a=hinhThe(c);return`<div class="the${a?" coanh":""}" data-id="${c.id}">${a?`<a class="am" href="#/cho/${c.id}" tabindex="-1" aria-hidden="true">${a}</a>`:""}${ve(c)}${gop(c)}</div>`};
-function anh(c,to=true){
-  if(c.yt)return `<figure class="anhlon"><img class="k${c.yt[2]}" ${c.yt[3]!=null?`style="transform-origin:50% ${+c.yt[3]}%"`:""} src="https://i.ytimg.com/vi/${c.yt[0]}/hq${c.yt[1]}.jpg" alt="Bên trong ${esc(c.t)}" decoding="async">${to?`<a href="https://www.youtube.com/watch?v=${c.yt[0]}" target="_blank" rel="noopener">Ảnh: kênh ${esc(c.nhom||"")} trên YouTube</a>`:""}</figure>`;
-  const a=S.anh?.[c.id];if(a)return `<figure class="anhlon"><img src="anh/${esc(a.f)}" alt="${esc(c.t)}" decoding="async">${to?`<a href="${esc(an(a.trang))}" target="_blank" rel="noopener">Ảnh: ${esc(a.au)}, ${a.nam}, ${esc(a.lic)}</a>`:""}</figure>`;
-  const m=hinhMon(c);if(m)return `<figure class="anhlon"><img src="anh/${esc(m.f)}" alt="Ảnh minh họa ${esc(c.nhan||"cà phê")}" decoding="async">${to?`<a href="${esc(an(m.trang))}" target="_blank" rel="noopener">Ảnh minh họa, không chụp tại quán. ${esc(m.au)}, ${esc(m.lic)}</a>`:"<small>Ảnh minh họa</small>"}</figure>`;
-  return ""}
+function anh(c,to=true){const a=hinh(c);if(!a)return"";const o=a.loai==="dung"?c.t:a.loai==="chuoi"?"Một nơi khác của "+(c.nhom||c.t):"Ảnh minh họa "+(c.nhan||"cà phê");
+  return `<figure class="anhlon">${theAnh(a,esc(o),"")}${to?`<a href="${a.yt?`https://www.youtube.com/watch?v=${esc(a.yt[0])}`:esc(an(a.trang))}" target="_blank" rel="noopener">${esc(L.loiAnh(a))}</a>`:a.loai==="dung"?"":`<small>${a.loai==="chuoi"?"Ảnh của chuỗi":"Ảnh minh họa"}</small>`}</figure>`}
 let hen;function bao(t,nut,viec,lau){const b=$("#bao");b.innerHTML=esc(t)+(nut?`<button>${esc(nut)}</button>`:"");if(nut)b.lastChild.onclick=()=>{b.className="";viec()};b.className="hien";clearTimeout(hen);hen=setTimeout(()=>b.className="",lau||(nut?6000:2800))}
 // Điện thoại: tên màn hình nằm trên đầu. Máy tính: đầu trang là thanh menu, tên màn hình nằm trong khung bên trái.
 const MENU=[["","Lên kèo",TAB.nha],["bando","Bản đồ giá",TAB.ban,"Bản đồ"],["so","So sánh",TAB.so],["chon","Chọn giúp tôi",TAB.chon,"Chọn giúp"],["toi","Của tôi","mat"]];
@@ -156,7 +153,7 @@ M.cho=async id=>{const c=await K.cho(id);if(!c)return khongCo();const g=giaCo(c)
   S.sua=null;
   veLai=()=>{const sl=S.sl[c.l],t=L.tong(c.l,c,g,sl,S.ct),di=K.co2("di",c.id),gym=c.l==="gym"&&c.goi?L.tongGym(c.goi,sl):null;
    const ghi=[...(c.mo?[`Mở cửa ${c.mo}.`]:[]),...(g?.ghi||c.ghi||[])],dau1=!$(".ct",tam),cu=tam.scrollTop,mo=$$("details[open]",tam).map(d=>d.id);
-   tamHien(`<article class="ct"><div class="bia" style="--m:${cf.mau}">${anh(c)||`<figure class="anhlon khonganh" aria-hidden="true">${tem(c.l)}</figure>`}</div>${ve(c,{to:true,h:"h2"})}${tinNhanh(c,g)}${chamDiem(c,g)}${C.co?`<section class="moinguoi" data-moi="${c.id}" aria-label="Điểm của mọi người">${moiNguoi(c)}</section>`:""}
+   tamHien(`<article class="ct"><div class="bia" data-l="${c.l}" style="--m:${cf.mau}">${anh(c)||`<figure class="anhlon khonganh" aria-hidden="true">${tem(c.l)}</figure>`}</div>${ve(c,{to:true,h:"h2"})}${tinNhanh(c,g)}${chamDiem(c,g)}${C.co?`<section class="moinguoi" data-moi="${c.id}" aria-label="Điểm của mọi người">${moiNguoi(c)}</section>`:""}
    ${g?`<div class="mang"><div class="d"><span>${c.l==="gym"?"Tổng tiền tập":c.l==="hoc"?"Học phí khóa đầu":"Mang theo"}</span>${t===0?`<span class="so">0đ</span>`:`<span class="so">${L.tien(t)}</span>`}</div>
      ${c.l==="hoc"?`<p class="nho">${g.gio} giờ học, mỗi giờ khoảng ${L.tien(g.gia)}.</p>`:`<div class="d"><div class="dem"><button data-sl="-1" aria-label="Bớt" ${sl<=1?"disabled":""}>−</button><output>${sl} ${cf.nguoi}</output><button data-sl="1" aria-label="Thêm" ${sl>=(c.l==="gym"?24:20)?"disabled":""}>+</button></div>${g.gia2!=null?`<div class="doi"><button data-ct="0" aria-pressed="${!S.ct}">${c.l==="an"?"Trưa thường":"Ngày thường"}</button><button data-ct="1" aria-pressed="${S.ct}">${c.l==="an"?"Tối, cuối tuần":"Cuối tuần"}</button></div>`:""}</div>`}
      ${S.ct&&L.thieuCT(c.l,g)?`<p class="nho">Đây là giá ngày thường. Rạp chưa công bố giá cuối tuần, nên mang dư một chút.</p>`:g.tu&&c.l!=="hoc"?`<p class="nho">Đây là mức thấp nhất, nên mang dư một chút.</p>`:""}${gym&&sl>1?`<p class="nho">Cách mua rẻ nhất: ${muaGym(gym)}.</p>`:""}</div>`
@@ -340,13 +337,16 @@ document.addEventListener("click",async e=>{if(e.target.closest("a.nut.chinh[hre
   else if("offline" in d){if(!navigator.serviceWorker?.controller)return bao("Mở lại trang một lần nữa rồi thử nhé");n.disabled=true;n.textContent="Đang tải bản đồ";navigator.serviceWorker.controller.postMessage("tai-ban-do")}
 });
 document.addEventListener("change",async e=>{if("khu" in(e.target.dataset||{})){const s=e.target;if(s.value==="gan"&&!S.vt){s.value=S.keo.khu;viTri(()=>{S.keo.khu=s.value="gan"})}else S.keo.khu=s.value;return}if("nap" in(e.target.dataset||{})&&e.target.files[0]){try{K.napBanSao(await e.target.files[0].text());await napDaDi();di();bao("Đã nạp lại")}catch{bao("Tệp này không phải bản sao của Đi Lần Đầu")}}});
-document.addEventListener("error",e=>{const i=e.target;const h=i.tagName==="IMG"&&i.closest(".anhlon");if(!h)return;const k=h.closest("[data-l]");if(k){h.className="anhlon khong";h.innerHTML=tem(k.dataset.l)}else h.remove()},true);
+document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG")return;
+  const am=i.closest(".am"),gd=i.closest(".gando a");if(am){am.closest(".coanh")?.classList.remove("coanh");return am.remove()}
+  if(gd){gd.querySelector("small")?.remove();const o=document.createElement("span");o.className="khonganh";o.innerHTML=tem($(".bia")?.dataset.l||"an");return i.replaceWith(o)}
+  const h=i.closest(".anhlon");if(!h)return;const bi=h.closest(".bia");if(bi){h.className="anhlon khonganh";h.innerHTML=tem(bi.dataset.l);return}const k=h.closest("[data-l]");if(k){h.className="anhlon khong";h.innerHTML=tem(k.dataset.l)}else h.remove()},true);
 addEventListener("hashchange",()=>{S.truoc=true;di();moBanDo()});
 document.addEventListener("keydown",e=>{if(/^Arrow(Left|Right)$/.test(e.key)&&$("[data-gap]"))S.lia?.(e.key==="ArrowLeft"?-1:1);if(e.key==="Escape"&&location.hash.length>2)location.hash="#/"});
 let rs;addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{S.map?.m.resize()},150)});rong.addEventListener("change",()=>di());
 // ---- khởi động: giao diện trước, bản đồ sau
 C.khiDoi(id=>{const m=$("[data-moi]",tam);if(m&&(!id||m.dataset.moi===id))K.cho(m.dataset.moi).then(c=>m.innerHTML=moiNguoi(c));else if(!id&&LOAI[S.dang])S.veLai?.()});C.song();
-S.hoiAnh=Promise.all(["anh","mon"].map(t=>fetch(`anh/${t}.json`).then(r=>r.ok?r.json():{}))).then(([a,m])=>{S.anh=a;S.mon=m;if(["cho","so","tim"].includes(S.dang)||LOAI[S.dang])S.veLai?.()}).catch(()=>{});
+S.hoiAnh=Promise.all(["anh","mon","chuoi"].map(t=>fetch(`anh/${t}.json`).then(r=>r.ok?r.json():{}))).then(([a,m,c])=>{S.anh=a;S.mon=m;S.chuoi=c;if(["cho","so","tim"].includes(S.dang)||LOAI[S.dang])S.veLai?.()}).catch(()=>{});
 let daMo=false;
 async function moBanDo(){if(daMo||S.dang===""||S.dang==="keo"||S.dang==="dive"||/^#\/(chon|doan|so$)/.test(location.hash)||S.dang==="nhanvat")return;daMo=true;try{const t=document.createElement("canvas");if(!(t.getContext("webgl2")))throw Error("không có webgl");
   const[{taoBanDo},b,t2]=await Promise.all([import("./bando.js"),K.den(),K.tt()]);

@@ -34,7 +34,15 @@ export const kieu=(c,gia)=>c.g==null||gia[c.g].gia==null?"":gia[c.g].buffet?"buf
 const CHUOI=new Set(["gà rán","mì cay","burger"]);
 export function quanNho(ds,gia){const d={};ds.forEach(c=>d[c.t]=(d[c.t]||0)+1);return new Set(ds.filter(c=>kieu(c,gia)==="mon"&&!CHUOI.has(c.nhan)&&d[c.t]<3))}
 // Ảnh minh họa món: mỗi chỗ luôn giữ một tấm, chia theo mã chỗ. Không có ảnh đúng món thì không có ảnh.
-export function anhMon(c,gia,kho){const k=c.l==="cafe"?co(c,gia)&&kho?.["cà phê"]:kieu(c,gia)==="mon"&&kho?.[c.nhan];return k?k[[...c.id].reduce((a,x)=>(a*31+x.charCodeAt())>>>0,7)%k.length]:null}
+export function anhMon(c,gia,kho){const k=c.l==="cafe"?co(c,gia)&&kho?.["cà phê"]:kieu(c,gia)==="mon"&&kho?.[c.nhan];return giu(c,k)}
+const giu=(c,k)=>k?.length?k[[...c.id].reduce((a,x)=>(a*31+x.charCodeAt())>>>0,7)%k.length]:null;
+// Chọn hình cho một chỗ: ảnh chụp đúng chỗ đó, rồi ảnh của chuỗi, rồi ảnh minh họa món. loai cho biết là hình kiểu nào để ghi đúng lời.
+export function hinh(c,gia,{anh,chuoi,mon}={}){
+  if(c.yt)return{loai:"dung",yt:c.yt,au:c.nhom||""};if(anh?.[c.id])return{loai:"dung",...anh[c.id]};
+  const k=giu(c,chuoi?.[c.nhom||c.t]);if(k)return{loai:"chuoi",...k};
+  const m=c.l==="an"||c.l==="cafe"?anhMon(c,gia,mon):null;return m?{loai:"mon",...m}:null}
+export function loiAnh(a){const ai=a.yt?`kênh ${a.au} trên YouTube`:[a.au,a.nam,a.lic].filter(Boolean).join(", ");
+  return a.loai==="dung"?"Ảnh: "+ai:a.loai==="chuoi"?`Ảnh của chuỗi${a.noi?`, chụp ở ${a.noi}`:""}, không phải tại đây. ${a.yt?"K"+ai.slice(1):ai}`:"Ảnh minh họa, không chụp tại quán. "+ai}
 export function loc(ds,gia,{o,coGia,nhan,kieu:kl,q,vt,xep,diem,nho,truoc}={}){
   const k=kd(q);let r=ds.filter(c=>(!coGia||co(c,gia))&&(!nhan||c.nhan===nhan)&&(!kl||kieu(c,gia)===kl)&&(!nho||truoc?.has(c))&&(!o||c.q===o)&&(!k||khop(c,k)));
   const p=c=>co(c,gia)?gia[c.g].gia:Infinity,d=c=>vt?xa(c,vt):0;
