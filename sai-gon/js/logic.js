@@ -8,6 +8,12 @@ export const km=d=>d<1?Math.max(50,Math.round(d*20)*50)+" m":(d<10?(Math.round(d
 export const cuoiTuan=d=>[0,5,6].includes(d.getDay()); // rạp và chỗ chơi tính giá cuối tuần từ thứ Sáu
 // Giá một đơn vị vào ngày thường hay cuối tuần. Trả null khi chưa có giá, không bao giờ đoán.
 export function donGia(g,ct){if(!g||g.gia==null)return null;return ct&&g.gia2!=null?g.gia2:g.gia}
+// Giá cho bé, chỉ lấy khi nguồn có ghi: một mức riêng cho trẻ em, hoặc học sinh vào miễn phí. Không có thì trả null, nơi gọi tính như người lớn.
+// Mức riêng là của ngày thường. Cuối tuần có giá khác mà nguồn không nói giá bé thì cũng trả null.
+export function giaBe(g,ct){if(!g||g.gia==null)return null;if(g.gia===0)return 0;if(g.ghi?.some(x=>/^Học sinh.*miễn phí/.test(x)))return 0;if(ct&&g.gia2!=null)return null;
+  const m=g.hang?.find(([t])=>/^(Trẻ|Cao (dưới|0,8))/.test(t));return m&&m[1]<=g.gia?m[1]:null}
+// Tiền của một chỗ. be là null: tiền một người. be là số (đi gia đình): tiền cả nhà, n người lớn và be bé.
+export function giaNhom(g,ct,{n=1,be=null}={}){const p=donGia(g,ct);return p==null||be==null?p:n*p+be*(giaBe(g,ct)??p)}
 // Rạp chỉ công bố giá ngày thường: cuối tuần chắc chắn cao hơn mà không biết bao nhiêu.
 export const thieuCT=(loai,g)=>loai==="phim"&&!!g&&g.gia!=null&&g.gia2==null;
 // So hai chỗ thì phải cùng loại ngày. Một bên thiếu giá cuối tuần thì so bằng giá ngày thường.
@@ -113,6 +119,6 @@ export function capNgau(J,{ct,cu=new Set,ngau=Math.random}={}){const chon=d=>d[M
     const ga=gia[a.g],b=chon(ds.filter(b=>capDuoc(a,b,ga,gia[b.g],ct)));if(b&&(lan>200||!cu.has(a.t+b.t)&&!cu.has(b.t+a.t)))return[a,b]}
   return null}
 export const chiDuongKeo=k=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(noi(k.at(-1)))+(k.length>1?"&waypoints="+encodeURIComponent(k.slice(0,-1).map(noi).join("|")):"");
-// Kèo có từ 1 tới 4 chỗ, chỗ nào đứng trước cũng được
+// Kèo có từ 1 tới 4 chỗ, chỗ nào đứng trước cũng được. Số người viết "4", hoặc "2b1" là 2 người lớn 1 bé, khi đó b là tiền cả nhà
 export const KEO_MAX=4;
-export function docKeo(ids,n,b){if(!/^[vpac][0-9a-f]{7}(-[vpac][0-9a-f]{7}){0,3}$/.test(ids||""))return null;const id=ids.split("-");if(new Set(id).size<id.length)return null;const s=+n,t=+b;return{id,n:Number.isInteger(s)&&s>0&&s<=20?s:2,b:Number.isInteger(t)&&t>=1e4&&t<=1e7?t:null}}
+export function docKeo(ids,n,b){if(!/^[vpac][0-9a-f]{7}(-[vpac][0-9a-f]{7}){0,3}$/.test(ids||""))return null;const id=ids.split("-");if(new Set(id).size<id.length)return null;const nb=/^(\d{1,2})b(\d)$/.exec(n||""),s=nb?+nb[1]:+n,t=+b;return{id,n:Number.isInteger(s)&&s>0&&s<=20?s:2,be:nb?+nb[2]:null,b:Number.isInteger(t)&&t>=1e4&&t<=1e7?t:null}}

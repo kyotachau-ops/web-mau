@@ -67,7 +67,7 @@ export const MAC={da:1,kieu:0,toc:0,mat:0,mieng:1,ao:2,mauao:0,mu:0,phu:0,ban:1,
 export const HET={da:DA.length,kieu:TOC.length,toc:TOCMAU.length,mat:MAT_.length,mieng:MIENG.length,ao:AO.length,mauao:AOMAU.length,mu:MU.length,phu:PHU.length,ban:2,xe:AOMAU.length,nen:NEN.length,cam:CAM.length,loxe:3};
 export const LOXE=["Tay ga","Xe đạp","Đĩa bay"];
 // Món phải đi mới có: [loại, số chỗ]. "*" là chỗ loại nào cũng tính.
-export const QUA=[["mu",6,"cafe",3,"quán cà phê"],["mu",7,"phim",2,"rạp phim"],["mu",8,"an",3,"quán ăn"],["loxe",2,"choi",4,"chỗ vui chơi"],["mu",9,"*",10,"chỗ bất kỳ"],["mu",10,"keo",1,"kèo"]];
+export const QUA=[["mu",6,"cafe",3,"quán cà phê"],["mu",7,"phim",2,"rạp phim"],["mu",8,"an",3,"quán ăn"],["loxe",2,"choi",4,"chỗ vui chơi"],["mu",9,"*",10,"chỗ bất kỳ"],["mu",10,"keo",1,"chuyến"]];
 export const quaCua=(k,i)=>QUA.find(q=>q[0]===k&&q[1]===i);
 export const demDi=(ds,DAU)=>ds.reduce((o,x)=>{const l=DAU[x.id[0]];o[l]=(o[l]||0)+1;o["*"]++;if(x.keo&&!o.ds.has(x.keo)){o.ds.add(x.keo);o.keo++}return o},{"*":0,keo:0,ds:new Set});
 export const daMo=(k,i,dem)=>{const q=quaCua(k,i);return!q||(dem[q[2]]||0)>=q[3]};
@@ -94,6 +94,6 @@ export const nguoiXe=o=>rieng(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="
 export const ngau=dem=>Object.fromEntries(Object.keys(MAC).map(k=>{let i=0;do i=["mu","phu","cam"].includes(k)&&Math.random()<.45?0:Math.floor(Math.random()*HET[k]);while(!daMo(k,i,dem));return[k,i]}));
 // Mặt đổi theo giá: rẻ thì cười, đắt thì hết hồn
 // Ba mức chấm điểm. Mắt 5 và miệng 5 chỉ dùng ở đây, không nằm trong xưởng tạo nhân vật
-export const CHAM={3:{ten:"Đi lại liền",mat:{mat:3,mieng:1},mau:"#2fd3ab"},2:{ten:"Cũng được",mat:{mat:0,mieng:0},mau:"#ffd21f"},1:{ten:"Thôi khỏi",mat:{mat:5,mieng:5},mau:"#b9bfd6"}};
+export const CHAM={3:{ten:"Sẽ quay lại",mat:{mat:3,mieng:1},mau:"#2fd3ab"},2:{ten:"Tạm được",mat:{mat:0,mieng:0},mau:"#ffd21f"},1:{ten:"Không quay lại",mat:{mat:5,mieng:5},mau:"#b9bfd6"}};
 export const matCham=(o,k)=>banThan({...o,phu:0,ban:0,cam:0,...CHAM[k].mat},"50 20 300 330");
 export const MATGIA={phi:{mat:1,mieng:1},re:{mat:1,mieng:0},dat:{mat:4,mieng:4}};
