@@ -17,7 +17,7 @@ const kieu=()=>({version:8,glyphs:goc+"font/{fontstack}/{range}.pbf",
   sky:{"sky-color":TROI,"horizon-color":TROI,"fog-color":"#bfe9ff","sky-horizon-blend":0,"horizon-fog-blend":.35,"fog-ground-blend":.72,"atmosphere-blend":0},
   sources:{n:{type:"vector",url:"pmtiles://"+goc+"map/hcm.pmtiles",attribution:"© OpenStreetMap"},
     xa:{type:"raster",url:"pmtiles://"+goc+"map/xa.pmtiles",tileSize:512},
-    den:{type:"geojson",data:FC([])},loai:{type:"geojson",data:FC([])},di:{type:"geojson",data:FC([])},chon:{type:"geojson",data:FC([])}},
+    den:{type:"geojson",data:FC([])},loai:{type:"geojson",data:FC([])},di:{type:"geojson",data:FC([])},chon:{type:"geojson",data:FC([])},noi:{type:"geojson",data:FC([])}},
   layers:[
     {id:"nen",type:"background",paint:{"background-color":DAT}},
     lop("dat","earth",{type:"fill",paint:{"fill-color":DAT}}),
@@ -39,6 +39,9 @@ const kieu=()=>({version:8,glyphs:goc+"font/{fontstack}/{range}.pbf",
     {id:"dicham",type:"circle",source:"di",paint:{"circle-color":"#ffd21f","circle-radius":Z(9,3,15,8),"circle-stroke-color":"#17142a","circle-stroke-width":2.5}},
     lop("tenduong","roads",{type:"symbol",minzoom:16,filter:["in",["get","kind"],["literal",["major_road","highway"]]],layout:{"symbol-placement":"line","text-field":["get","name"],"text-font":["noto"],"text-size":12.5,"text-pitch-alignment":"viewport","symbol-spacing":420},paint:{"text-color":"#17142a","text-halo-color":"#fff8e6","text-halo-width":2}}),
     lop("tenkhu","places",{type:"symbol",minzoom:10,maxzoom:14.5,filter:["all",["in",["get","kind"],["literal",["neighbourhood","macrohood"]]],["!",["in","Khu ph",["get","name"]]],["!",["in","Ấp ",["get","name"]]]],layout:{"text-field":["get","name"],"text-font":["noto"],"text-size":Z(10,10,14,13),"text-max-width":7},paint:{"text-color":"#17142a","text-halo-color":"#ffffffe6","text-halo-width":1.8}}),
+    {id:"noivien",type:"line",source:"noi",layout:{"line-cap":"round"},paint:{"line-color":"#17142a","line-width":11}},
+    {id:"noi",type:"line",source:"noi",paint:{"line-color":"#ffd21f","line-width":5,"line-dasharray":[2.2,1.3]}},
+    {id:"noichu",type:"symbol",source:"noi",layout:{"symbol-placement":"line-center","text-field":["get","t"],"text-font":["noto"],"text-size":17,"text-offset":[0,-1.1],"text-pitch-alignment":"viewport","text-rotation-alignment":"viewport","text-allow-overlap":true},paint:{"text-color":"#17142a","text-halo-color":"#ffd21f","text-halo-width":5}},
     // bảng giá nằm trên tên nên được xếp chỗ trước; chỗ chưa có giá thì phóng gần mới hiện tên
     {id:"ten",type:"symbol",source:"loai",minzoom:13.6,layout:{"text-field":["step",["zoom"],["case",["has","p"],["get","t"],""],15.9,["get","t"]],"text-font":["noto"],"text-size":11.5,"text-offset":[0,.9],"text-anchor":"top","text-max-width":9,"text-optional":true,"symbol-sort-key":["get","s"]},paint:{"text-color":"#17142a","text-halo-color":"#fff","text-halo-width":2}},
     {id:"gia",type:"symbol",source:"loai",minzoom:10.2,filter:["has","p"],layout:{"icon-image":["concat","tag|",["get","l"],"|",["get","p"]],"icon-size":Z(10.2,.66,13,.82,15.5,1),"icon-anchor":"bottom","icon-offset":[0,-4],"symbol-sort-key":["get","s"],"icon-padding":1}},
@@ -58,11 +61,13 @@ export function taoBanDo(el,{chamCho,sanSang,dongMay}){
   ["mousedown","touchstart","wheel"].forEach(t=>m.on(t,dung));
   const bam=p=>{const r=22,f=m.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:["den","gia","dicham"]});if(!f.length)return;
     const ga=f.map(a=>{const q=m.project(a.geometry.coordinates);return[Math.hypot(q.x-p.x,q.y-p.y)-(a.properties.co?6:0),a]}).sort((a,b)=>a[0]-b[0])[0][1];chamCho(ga.properties)};m.on("click",e=>bam(e.point));
-  m.on("mousemove",e=>{m.getCanvas().style.cursor=m.queryRenderedFeatures(e.point,{layers:["den","gia"]}).length?"pointer":""});
+  let reHen=0,reO=null;const re=()=>{reHen=0;const f=reO&&!m.isMoving()?m.queryRenderedFeatures(reO,{layers:["den","gia"]}):[],g=f.find(x=>x.layer.id==="gia")||f[0];m.getCanvas().style.cursor=g?"pointer":"";api.re?.(g?{...g.properties,cham:g.layer.id==="den"}:null)};
+  m.on("mousemove",e=>{reO=e.point;reHen||=requestAnimationFrame(re)});m.on("mouseout",()=>{reO=null;api.re?.(null)});
   // xe chạy, nước gợn, mây trôi: 30 khung mỗi giây, nghỉ sau 25 giây không ai chạm để đỡ tốn pin; máy không theo kịp thì tắt hẳn
   let cuoi=performance.now(),ve=0,cham=0,song=true;const nhip=t=>{requestAnimationFrame(nhip);if(giam||!song||cham>20||document.hidden||pho.S.khoa||pho.S.hong||pho.S.tat||pho.S.muc<.5||t-cuoi>25e3||m.getZoom()<14.3||m.isMoving()||t-ve<30)return;if(t-ve<2000)cham=Math.max(0,cham+(t-ve>75?1:-.5));ve=t;m.triggerRepaint()};requestAnimationFrame(nhip);
   ["move","touchstart","mousemove"].forEach(t=>m.on(t,()=>{cuoi=performance.now()}));
-  const api={m,pho,song(v){song=v;if(v)cuoi=performance.now()},
+  let khungF=null,khungH=0;const baoKhung=()=>{if(khungF){clearTimeout(khungH);khungH=setTimeout(()=>khungF?.(),120)}};m.on("moveend",baoKhung);
+  const api={m,pho,trongKhung(f){khungF=f;if(f&&!m.isMoving())baoKhung()},song(v){song=v;if(v)cuoi=performance.now()},
     le(v){le={...le,...v}},
     den(ds){diem=ds;m.getSource("den").setData(FC(ds.map(d=>D(d.x,d.y,d))))},
     cham(x,y){const r=m.getCanvas().getBoundingClientRect();bam({x:x-r.x,y:y-r.y})},
@@ -70,6 +75,8 @@ export function taoBanDo(el,{chamCho,sanSang,dongMay}){
     // Chỉ hiện chấm của loại đang xem
     loai(l,ds,nhanGia){loai=l;m.setLayoutProperty("ten","visibility","visible");m.setLayoutProperty("den","visibility",l?"visible":"none");if(l)m.setFilter("den",["==",["get","l"],l]);
       m.getSource("loai").setData(FC(l?ds.map(c=>D(c.x,c.y,{id:c.id,t:c.t,l,s:nhanGia(c)?c._s||0:1e9,...(nhanGia(c)?{p:nhanGia(c)}:{})})):[]))},
+    // đường nối hai chỗ đang so, kèm khoảng cách
+    noi(a,b,t){m.getSource("noi").setData(FC(a?[{type:"Feature",geometry:{type:"LineString",coordinates:[[a.x,a.y],[b.x,b.y]]},properties:{t}}]:[]))},
     chi(ids){const f=ids?["in",["get","id"],["literal",ids]]:null;m.setFilter("ten",f);m.setFilter("gia",f?["all",["has","p"],f]:["has","p"])},
     chon(c){dangXem=c?[c.x,c.y]:null;m.getSource("chon").setData(FC(c?[D(c.x,c.y,{})]:[]));nha(dangXem)},
     di(ds){daDi=ds.map(c=>[c.x,c.y]);m.getSource("di").setData(FC(ds.map(c=>D(c.x,c.y,{id:c.id,l:c.l}))));muc.S.cham=ds.map(c=>({x:c.x,y:c.y}));m.triggerRepaint()},

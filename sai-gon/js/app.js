@@ -11,6 +11,7 @@ import * as DO from "./doan.js";
 import * as GAP from "./gap.js";
 import * as KEO from "./keo.js";
 import * as NH from "./nhom.js";
+import {taoChuot} from "./chuot.js";
 const $=(s,g=document)=>g.querySelector(s),$$=(s,g=document)=>[...g.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tam=$("#tam"),dau=$("#dau"),rong=matchMedia("(min-width:900px)");
@@ -163,8 +164,12 @@ const fb=t=>`https://m.me/${encodeURIComponent(CAUHINH.trangFacebook)}?text=${en
 // ---- so sánh
 // Bản đồ giá: mọi chỗ có giá cùng lúc, thu nhỏ theo khung nhìn
 M.bando=async()=>{const lan=S.lan,t=await K.tt(),n=Object.values(t.loai).reduce((x,y)=>x+y.coGia,0);if(S.lan!==lan)return;dauTrang("Bản đồ",`${n.toLocaleString("de-DE")} chỗ`,"#/");
-  tamHien(`<div class="luoi bdl">${THU_TU.map(k=>{const a=t.loai[k];return`<a class="o" style="--m:${LOAI[k].mau}" href="#/${k}">${tem(k)}<b>${LOAI[k].ten}</b><span>${a.tu===0?"có miễn phí":"từ "+L.gon(a.tu)}</span></a>`}).join("")}</div><button class="nut chinh" data-quanhtoi>${NUT.gan}Quanh tôi có gì?</button>`,"dac");
-  const J=await napKeo();if(S.lan!==lan)return;const ds=[J.choi,J.phim,J.an,J.cafe].flatMap(j=>j.cho).filter(giaCo);S.veQuanh=()=>mapLam(m=>{m.hon(ds,c=>p1(c)===0?"0đ":L.gon(p1(c)));m.chon(null);dungO(m,S.vt);m.toi(S.vt||{x:106.7005,y:10.7745},{zoom:15.3,pitch:60})});S.veQuanh()};
+  tamHien(`<div class="luoi bdl">${THU_TU.map(k=>{const a=t.loai[k];return`<a class="o" style="--m:${LOAI[k].mau}" href="#/${k}">${tem(k)}<b>${LOAI[k].ten}</b><span>${a.tu===0?"có miễn phí":"từ "+L.gon(a.tu)}</span></a>`}).join("")}</div><button class="nut chinh" data-quanhtoi>${NUT.gan}Quanh tôi có gì?</button><section id="thay" aria-live="off"></section>`,"dac");
+  const J=await napKeo();await S.hoiAnh;if(S.lan!==lan)return;const ds=[J.choi,J.phim,J.an,J.cafe].flatMap(j=>j.cho).filter(giaCo);S.veQuanh=()=>mapLam(m=>{m.hon(ds,c=>p1(c)===0?"0đ":L.gon(p1(c)));m.chon(null);dungO(m,S.vt);m.toi(S.vt||{x:106.7005,y:10.7745},{zoom:15.3,pitch:60});if(rong.matches)m.trongKhung(()=>thay(m,ds))});S.veQuanh()};
+// Máy tính: cột trái liệt kê chỗ đang nằm trong khung bản đồ, kéo tới đâu đổi tới đó. Mỗi hãng một thẻ, gần giữa khung trước
+let thayCu="";function thay(m,ds){const o=$("#thay");if(!o)return;const b=m.m.getContainer(),W=b.clientWidth,H=b.clientHeight,g=[];for(const c of ds){const p=m.m.project([c.x,c.y]);if(p.x>20&&p.x<W-20&&p.y>50&&p.y<H-10)g.push([Math.hypot(p.x-W/2,p.y-H*.55),c])}g.sort((x,y)=>x[0]-y[0]);
+  const cu=new Set,t=[];for(const[,c]of g){const k=c.nhom||c.t;if(cu.has(k)||!hinhThe(c))continue;cu.add(k);t.push(c);if(t.length===8)break}const ma=g.length+t.map(c=>c.id).join();if(ma===thayCu&&o.firstChild)return;thayCu=ma;
+  o.innerHTML=`<h2>${g.length?`${g.length.toLocaleString("de-DE")} chỗ đang thấy`:"Khung này chưa có chỗ nào"}</h2>${t.length?`<div class="thay">${t.map((c,i)=>`<a href="#/cho/${c.id}" data-id="${c.id}" style="--m:${LOAI[c.l].mau};--i:${i}">${hinhThe(c)}<em>${p1(c)===0?"Miễn phí":L.gon(p1(c))}</em><b>${esc(c.t)}</b></a>`).join("")}</div>`:""}`}
 // Đoán giá: a, b có trong link thì là câu bạn bè thách
 M.doan=async(a,b)=>{S.dang="so";S.lop="cotab trangkeo trangdoan";dauTrang("So sánh","","#/");S.td="";document.title="Bên nào rẻ hơn? Đi Lần Đầu";const lan=S.lan,J=await napKeo();await S.hoiAnh;if(S.lan!==lan)return;
   const tim=id=>Object.values(J).map(j=>j.theo.get(id)).find(Boolean),A=tim(a),B=tim(b),cu=new Set;let cap=A&&B&&L.capDuoc(A,B,giaCo(A),giaCo(B),S.ct)?[A,B]:L.capNgau(J,{ct:S.ct}),chon=null,chuoi=0;if(!cap)return khongCo();
@@ -191,7 +196,7 @@ M.so=async(a,b)=>{if(!a)return M.doan();
     ${ga?.tu||gb?.tu?`<p class="nho">Có chữ "từ" nghĩa là mới biết mức thấp nhất, lúc bạn đi có thể cao hơn.</p>`:""}
     ${l==="gym"?`<p class="nho"><a href="../gym-tphcm/">So kỹ hơn riêng về phòng gym</a></p>`:""}
     <div class="hang2 dinh"><button class="nut" data-guiso="${A.id}/${B.id}">Gửi bạn</button><a class="nut chinh" href="#/cho/${(k?.re===1?B:A).id}">Xem ${k&&k.re>=0?"chỗ rẻ hơn":"chi tiết"}</a></div></div>`,"dac day")};
-  S.veLai=veLai;veLai();mapLam(m=>{m.loai(l,j.cho,x=>giaCo(x)?L.gon(p1(x)):"");m.chi([A.id,B.id]);m.chon(null);m.vua([A,B])})};
+  S.veLai=veLai;veLai();mapLam(m=>{m.loai(l,j.cho,x=>giaCo(x)?L.gon(p1(x)):"");m.chi([A.id,B.id]);m.chon(null);m.noi(A,B,"Cách nhau "+L.km(L.xa(A,B)));m.vua([A,B],rong.matches?{pitch:56,bearing:-18}:{})})};
 // ---- chọn giúp tôi: ba câu hỏi
 const DAO=["an","cafe","phim","choi"]; // "Gì cũng được": bốn việc đi chơi, giá đều tính cho một người
 M.chon=async l=>{const h=S.hoi;if(l&&(LOAI[l]||l==="gi")){if(h.l!==l){S.hoi={l};return M.chon(l)}}else{S.hoi={};}
@@ -258,7 +263,7 @@ M.hoikho=async()=>{const js=await Promise.all(THU_TU.map(K.nap)),n={chinh:0,ba:0
   <a class="nut chinh" href="#/cho/v1772cc0">Xem thử một chỗ</a></div>`,"dac day")};
 function khongCo(){dauTrang("Không thấy chỗ này","","#/");tamHien(`<div class="trong"><p>Đường dẫn này cũ hoặc bị thiếu chữ.</p><a class="nut chinh" href="#/">Về trang đầu</a></div>`,"dac")}
 // ---- điều hướng
-async function di(){let h=location.hash.replace(/^#\/?/,"");try{h=decodeURIComponent(h)}catch{h="?"}const p=h.split("/"),k=p[0],cua=Object.hasOwn;S.dang=k;const lan=++S.lan;S.lop=(k===""?"trangnha ":k==="nhanvat"?"taonv ":"")+(["","bando","toi","chon","so"].includes(k)&&!p[1]?"cotab":"");S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();S.map?.song(false);if(k!=="toi"&&S.map)S.map.trang(false);
+async function di(){let h=location.hash.replace(/^#\/?/,"");try{h=decodeURIComponent(h)}catch{h="?"}const p=h.split("/"),k=p[0],cua=Object.hasOwn;S.dang=k;const lan=++S.lan;S.lop=(k===""?"trangnha ":k==="nhanvat"?"taonv ":"")+(["","bando","toi","chon","so"].includes(k)&&!p[1]?"cotab":"");S.veLai=null;document.title="Đi Lần Đầu: biết giá trước khi tới, TP.HCM";S.map?.dung();S.map?.song(false);S.map?.noi();S.map?.trongKhung?.(null);S.chuot?.dong();if(k!=="toi"&&S.map)S.map.trang(false);
   const cham=setTimeout(()=>{if(S.lan===lan&&S.daVe!==lan)tamHien(`<div class="trong" role="status"><p>Đang mở…</p></div>`,"dac")},500);
   try{const f=cua(LOAI,k)?()=>manLoai(k):cua(M,k)?()=>M[k](...p.slice(1)):khongCo;await f();clearTimeout(cham);if(S.lan!==lan)return;if(lan>1&&k!=="tim")tam.focus({preventScroll:true})}
   catch(e){clearTimeout(cham);if(S.lan!==lan)return;console.warn(e);dauTrang("Mất kết nối","","#/");tamHien(`<div class="trong"><p>Chưa tải được dữ liệu. Kiểm tra mạng rồi thử lại.</p><button class="nut chinh" data-lai>Thử lại</button></div>`,"dac")}}
@@ -332,7 +337,7 @@ let daMo=false;
 async function moBanDo(){if(daMo||S.dang===""||S.dang==="keo"||S.dang==="dive"||/^#\/(chon|doan|so$)/.test(location.hash)||S.dang==="nhanvat")return;daMo=true;try{const t=document.createElement("canvas");if(!(t.getContext("webgl2")))throw Error("không có webgl");
   const[{taoBanDo},b,t2]=await Promise.all([import("./bando.js"),K.den(),K.tt()]);
   const m=taoBanDo($("#ban"),{chamCho:async d=>{if(d.id)return location.hash="#/cho/"+d.id;const j=await K.nap(d.l);if(j.cho[d.i])location.hash="#/cho/"+j.cho[d.i].id},
-    sanSang:()=>{S.map=m;if(location.search.includes("dbg"))window.__m=m.m,window.__pho=m.pho.S,window.__phoDu=m.pho.du,window.__phoXem=m.pho.xem; // cho bài kiểm tra
+    sanSang:()=>{S.map=m;S.chuot=taoChuot(m,{ban:$("#ban"),tam,ve:c=>{const a=hinhThe(c);return`${a?`<div class="am">${a}</div>`:""}${ve(c)}`},tim:async p=>{const l=p.l||MA.find(k=>K.co(k)?.theo.has(p.id));if(!l)return null;const j=K.co(l)||await K.nap(l).catch(()=>null);return j?.theo.get(p.id)||null}});if(location.search.includes("dbg"))window.__m=m.m,window.__pho=m.pho.S,window.__phoDu=m.pho.du,window.__phoXem=m.pho.xem; // cho bài kiểm tra
     m.den(L.docDen(b,t2.khung,MA));$("#ban").classList.add("len");if(S.cho){mapLam(S.cho);S.cho=null}napDaDi();if(S.vt)m.toiDay(S.vt);document.documentElement.dataset.ban="1"}})}catch(e){console.warn("Không vẽ được bản đồ:",e.message);document.documentElement.dataset.ban="0"}}
 await di();moBanDo();
 // Có bản mới: chưa bấm gì thì đổi ngay, đang dùng dở thì mời bấm, không bấm thì đổi lúc rời trang. Không thì lần mở đầu sau mỗi lần cập nhật vẫn chạy bản cũ.

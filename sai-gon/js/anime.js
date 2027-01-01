@@ -53,7 +53,7 @@ export function lopMuc(m,TROI){const S={trang:0,dich:0,cham:[],mau:1};let gl,ct,
       // nghịch đảo phép chiếu của mặt đất, lấy mốc là lưới 512 m gần tâm để số không bị tràn
       {const M=args.defaultProjectionData.mainMatrix,c=m.getCenter(),met=1/(40075016.686*Math.cos(10.78*Math.PI/180)),o=5120*met,x=Math.floor((c.lng+180)/360/o)*o,y=Math.floor((1-Math.log(Math.tan(Math.PI/4+c.lat*Math.PI/360))/Math.PI)/2/o)*o,A=[0,1,3].map(i=>[M[i]*met,M[4+i]*met,M[i]*x+M[4+i]*y+M[12+i]]),[[a,b,d],[e,f,g],[h2,i2,j]]=A,D=a*(f*j-g*i2)-b*(e*j-g*h2)+d*(e*i2-f*h2);
       gl.uniformMatrix3fv(U.dat,false,new Float32Array([(f*j-g*i2)/D,(g*h2-e*j)/D,(e*i2-f*h2)/D,(d*i2-b*j)/D,(a*j-d*h2)/D,(b*h2-a*i2)/D,(b*g-d*f)/D,(d*e-a*g)/D,(a*f-b*e)/D]))}
-      if(S.trang!==S.dich){const d=S.dich-S.trang;S.trang=Math.abs(d)<.03?S.dich:S.trang+Math.sign(d)*.05;m.triggerRepaint()}
+      if(S.trang!==S.dich){const t=performance.now(),b=Math.min(.34,Math.max(16,t-(S.trangLuc||t))/400),d=S.dich-S.trang;S.trangLuc=t;S.trang=Math.abs(d)<=b?S.dich:S.trang+Math.sign(d)*b;m.triggerRepaint()}else S.trangLuc=0;
       const ds=[];if(S.trang>0){const mp=40075016*Math.cos(10.78*Math.PI/180)/(512*2**m.getZoom()),r=S.ban/mp;for(const c of S.cham.slice(-24)){const q=m.project([c.x,c.y]);const R=r*(c.k??1);ds.push(q.x*k,H-q.y*k,Math.max(1,R*k),Math.max(1,R*k*Math.max(.3,Math.cos(pit))))}}
       gl.uniform1f(U.trang,S.trang);gl.uniform1i(U.so,ds.length/4);if(ds.length)gl.uniform4fv(U.cham,new Float32Array(ds));
       gl.disable(gl.DEPTH_TEST);gl.disable(gl.STENCIL_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0)}};
